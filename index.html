@@ -111,7 +111,7 @@ const RAW=`1|乾|11|元亨利贞。|天行健，君子以自强不息。|潜龙�
 62|小过|47|亨，利贞。可小事，不可大事。飞鸟遗之音，不宜上宜下，大吉。|山上有雷，小过；君子以行过乎恭，丧过乎哀，用过乎俭。|飞鸟以凶。/过其祖，遇其妣；不及其君，遇其臣，无咎。/弗过防之，从或戕之，凶。/无咎，弗过遇之。往厉必戒，勿用永贞。/密云不雨，自我西郊；公弋取彼在穴。/弗遇过之，飞鸟离之，凶，是谓灾眚。|小事可过，大事不宜，宜下不宜上。|做细事，不图高。|小利。|小矛盾，低姿态。|谨慎持家。
 63|既济|63|亨小，利贞，初吉终乱。|水在火上，既济；君子以思患而豫防之。|曳其轮，濡其尾，无咎。/妇丧其茀，勿逐，七日得。/高宗伐鬼方，三年克之，小人勿用。/繻有衣袽，终日戒。/东邻杀牛，不如西邻之禴祭，实受其福。/濡其首，厉。|事已成就，守成防乱。|目标达成，防松懈。|落袋为安。|已定之缘，用心维护。|安稳中防小患。
 64|未济|36|亨，小狐汔济，濡其尾，无攸利。|火在水上，未济；君子以慎辨物居方。|濡其尾，吝。/曳其轮，贞吉。/未济，征凶，利涉大川。/贞吉悔亡，震用伐鬼方，三年有赏于大国。/贞吉无悔，君子之光，有孚吉。/有孚于饮酒，无咎，濡其首，有孚失是。|事尚未成，仍有希望，谨慎收尾。|差临门一脚。|暂未到手。|尚需努力。|慢慢理顺。`;
-const $=(s,e=document)=>e.querySelector(s);
+const $=(s,e=document)=>e.querySelector(s);\ntry{localStorage.removeItem('meihua-api')}catch(e){}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const H=RAW.split('\n').map(l=>{const f=l.split('|');return{n:+f[0],name:f[1],up:+f[2][0],lo:+f[2][1],ci:f[3],xiang:f[4],yao:f[5].split('/'),da:f[6],work:f[7],money:f[8],love:f[9],home:f[10]}});
 // 八卦 (先天数 1-8)
@@ -202,41 +202,24 @@ S.records=local();
 async function saveRec(rec){try{if(db){const{id,...d}=rec;await db.doc(id).set(d)}else{S.records=[rec,...S.records.filter(r=>r.id!==rec.id)].sort((a,b)=>b.t-a.t);localStorage.setItem(LS,JSON.stringify(S.records))}return true}catch(e){return false}}
 async function delRec(id){try{if(db)await db.doc(id).delete();else{S.records=S.records.filter(r=>r.id!==id);localStorage.setItem(LS,JSON.stringify(S.records));render()}}catch(e){}}
 
-// 在 claude.ai 之外打开时, 用自己的接口密钥
-const KEY='meihua-api',OWN=!window.claude;
-const PRE={
- openai:{n:'ChatGPT（OpenAI）',url:'https://api.openai.com/v1/chat/completions',model:'gpt-6.2-sol',site:'platform.openai.com/api-keys'},
- deepseek:{n:'DeepSeek',url:'https://api.deepseek.com/chat/completions',model:'deepseek-flash',site:'platform.deepseek.com/api_keys'},
- doubao:{n:'豆包（火山方舟）',url:'https://ark.cn-beijing.volces.com/api/v3/chat/completions',model:'doubao-seed-2-1-pro-260915',site:'ark.volcengine.com/region:cn-beijing/apiKey'},
- claude:{n:'Claude（Anthropic）',url:'https://api.anthropic.com/v1/messages',model:'claude-sonnet-5-5',site:'console.anthropic.com'},
- qwen:{n:'通义千问（阿里云百炼，北京）',url:'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions',model:'qwen4-max',site:'bailian.console.aliyun.com/model/settings/api-key'},
- kimi:{n:'Kimi（月之暗面）',url:'https://api.moonshot.cn/v1/chat/completions',model:'kimi-k3.1-pro',site:'platform.kimi.com/console/api-keys'},
- zhipu:{n:'智谱 GLM',url:'https://open.bigmodel.cn/api/paas/v4/chat/completions',model:'glm-4.7-flash',site:'bigmodel.cn（控制台里创建 API Key）'},
- custom:{n:'其他（OpenAI 兼容接口）',url:'',model:'',site:''}};
-let store={pick:'deepseek',cfg:{}};
-try{const o=JSON.parse(localStorage.getItem(KEY));if(o?.cfg&&PRE[o.pick])store=o;else if(o?.key)store.cfg.deepseek=o}catch(e){}
-const conf=id=>({url:PRE[id].url,model:PRE[id].model,key:'',...store.cfg[id]});
-let api=conf(store.pick),tier='default';
-const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(store));return true}catch(e){return false}};
-async function ownAsk(messages,{signal,onText}){
- const claude=store.pick==='claude';
- const headers=claude?{'Content-Type':'application/json','x-api-key':api.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'}:{'Content-Type':'application/json',Authorization:'Bearer '+api.key};
- let res;try{res=await fetch(api.url,{method:'POST',signal,headers,body:JSON.stringify(claude?{model:api.model,max_tokens:16000,messages}:{model:api.model,messages})})}
- catch(e){throw{code:'network'}}
- if(!res.ok)throw{code:'http',status:res.status};
+// 独立部署时只调用同源服务端函数；API Key 不进入浏览器。
+const OWN=!window.claude;
+let tier='default';
+async function serverAsk(messages,{signal,onText}={}){
+ let res;
+ try{
+  res=await fetch('/.netlify/functions/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages,tier}),signal});
+ }catch(e){if(signal?.aborted)throw e;throw{code:'network'}}
  const j=await res.json().catch(()=>null);
- const text=claude?(j?.content||[]).filter(x=>x.type==='text').map(x=>x.text).join(''):j?.choices?.[0]?.message?.content;
- if(!text)throw{code:'empty'};onText({text});return{text};
+ if(!res.ok)throw{code:j?.code||'http',status:res.status,message:j?.error};
+ const text=j?.text;
+ if(!text)throw{code:'empty'};
+ onText?.({text});return{text};
 }
-if(OWN&&api.key)sample=ownAsk;
-const apiBox=()=>`<details ${api.key?'':'open'}><summary>选择 AI：${PRE[store.pick].n}（点这里更换）</summary><div style="display:flex;flex-direction:column;gap:8px">
- <label>用哪一家<select id="apipick">${opts(Object.entries(PRE).map(([k,v])=>[k,v.n+(store.cfg[k]?.key?'（已填密钥）':'')]),store.pick)}</select></label>
- <label>密钥 API Key<input type="password" id="apikey" value="${esc(api.key)}" autocomplete="off"></label>
- <label>接口地址<input id="apiurl" value="${esc(api.url)}"></label><label>模型名<input id="apimodel" value="${esc(api.model)}"></label>
- <div><button data-act="apisave">保存设置</button></div>
- <p class="mute">${PRE[store.pick].site?'密钥在 '+PRE[store.pick].site+' 创建。':''}各家收费和免费额度以官网为准。密钥只存在本机浏览器里，请只给自己用。</p></div></details>`;
-const tierBox=()=>`<label>解卦方式<select id="tier">${opts([['quick','快速：出字快，较简短'],['default','标准'],['complex','深入：更细致，等得更久']],tier)}</select></label>`;
-const aiError=e=>e.code==='http'?(e.status===401?'密钥不正确，请检查设置。':e.status===402?'接口账户余额不足。':'接口返回错误 '+e.status+'，请检查地址和模型名。'):e.code==='network'?'连不上接口：请检查网络和接口地址（有的服务不允许网页直接调用）。':e.code==='rate_limited'?'请求太频繁或额度已用完，请稍后再试。':e.code==='not_granted'?'未获授权使用 AI。刷新页面后重试并点允许，或用“复制解卦提示词”。':'AI 暂时无法回答（错误代码：'+(e.code||'未知')+'）。';
+if(OWN)sample=serverAsk;
+const tierBox=()=>`<label>解卦方式<select id="tier">${opts([['quick','快速：较简短'],['default','标准'],['complex','深入：更细致']],tier)}</select></label>`;
+const serverBox=()=>`<p class="mute">AI 通过同源服务端代理调用。部署到 Netlify 后，请在站点环境变量中设置 AI_API_KEY、AI_MODEL；可选设置 AI_API_URL。密钥不会保存在浏览器中。未配置前仍可复制提示词到其他 AI 使用。</p>`;
+const aiError=e=>e.code==='config'?'AI 服务端尚未配置，请在 Netlify 环境变量中设置 AI_API_KEY 和 AI_MODEL。':e.code==='http'?(e.status===401?'密钥不正确，请检查设置。':e.status===402?'接口账户余额不足。':'接口返回错误 '+e.status+'，请检查地址和模型名。'):e.code==='network'?'连不上接口：请检查网络和接口地址（有的服务不允许网页直接调用）。':e.code==='rate_limited'?'请求太频繁或额度已用完，请稍后再试。':e.code==='not_granted'?'未获授权使用 AI。刷新页面后重试并点允许，或用“复制解卦提示词”。':'AI 暂时无法回答（错误代码：'+(e.code||'未知')+'）。';
 
 // ---------- 起卦 ----------
 const METHODS={time:'时间起卦',num:'报数起卦',word:'字占',thing:'见物见人（端法）',manual:'手动排卦'};
@@ -315,8 +298,8 @@ function pageGua(){
  ${[['用卦（当前所问）',r.yong,'用',y],['下互（过程）',r.hu1,'下互',T[hu.lo]],['上互（过程）',r.hu2,'上互',T[hu.up]],['变卦（变化趋向）',r.bian,'变卦',T[A.bg]]].map(([a,k,w,g])=>`<tr><td>${a}</td><td>${g.n}（${g.el}）</td><td>${relName(k,w)}</td><td>${REL[k]?.[1]||'关系说明待补充。'}</td></tr>`).join('')}</table></div>
  <p class="mute">应期不由单一五行关系自动推出；需结合动爻、卦气、占时及具体问题另行分析。</p></section>
  <section class="box" id="aibox"><h2>AI 解卦</h2><label>补充背景或追问<textarea id="ask" maxlength="500" placeholder="可留空，直接点“请 AI 解卦”"></textarea></label>
- <div class="row">${sample?`<button class="go" data-act="ai">${S.chat.length?'继续追问':'请 AI 解卦'}</button><button data-act="stop">停止</button>`:''}<button data-act="copy">复制解卦提示词</button><span id="aimsg" class="mute" role="status">${sample?'':OWN?'先在下面填好密钥，或复制提示词到任意 AI 使用。':'这里暂时用不了内置 AI，可复制提示词到任意 AI 使用。'}</span></div>
- ${OWN?apiBox():sample?tierBox():''}<textarea id="promptbox" hidden></textarea><div id="chat">${chatHTML()}</div></section>
+ <div class="row">${sample?`<button class="go" data-act="ai">${S.chat.length?'继续追问':'请 AI 解卦'}</button><button data-act="stop">停止</button>`:''}<button data-act="copy">复制解卦提示词</button><span id="aimsg" class="mute" role="status">${sample?(OWN?'AI 服务端代理待配置或已就绪。':'AI 助手已连接。'):OWN?'AI 服务端代理待部署配置，可先复制提示词。':'这里暂时用不了内置 AI，可复制提示词到任意 AI 使用。'}</span></div>
+ ${OWN?serverBox():sample?tierBox():''}<textarea id="promptbox" hidden></textarea><div id="chat">${chatHTML()}</div></section>
  <section class="box"><h2>卦图</h2>${scene(ben)}</section>
  <section class="box"><h2>周易经文</h2><h3>本卦 ${full(ben)}</h3><p>卦辞：${ben.ci}</p><p>大象：${ben.xiang}</p><p class="plum">动爻 ${yaoName(ben,mi)}：${ben.yao[mi]}</p>
  <h3>变卦 ${full(bian)}</h3><p>卦辞：${bian.ci}</p><p>大象：${bian.xiang}</p><p>互卦 ${full(hu)}：${hu.da}</p></section>
@@ -395,14 +378,13 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
  else if(d.del){if(d.sure)delRec(d.del);else{b.dataset.sure=1;b.textContent='再点一次确认删除'}}
  else if(d.act==='cast')doCast();
  else if(d.act==='quiz')newQuiz();
- else if(d.act==='apisave'){api={key:$('#apikey').value.trim(),url:$('#apiurl').value.trim(),model:$('#apimodel').value.trim()};store.cfg[store.pick]=api;S.chat=[];const kept=keep(),ok=api.key&&api.url&&api.model;sample=ok?ownAsk:null;render();$('#aimsg').textContent=!ok?'密钥、接口地址、模型名都要填，AI 未启用。':kept?'已保存，可以点“请 AI 解卦”。':'本次可用，但浏览器没能保存密钥。'}
  else if(d.act==='ai')runAI();
  else if(d.act==='stop')busy?.abort();
  else if(d.act==='copy'){const t=context()+'\n'+$('#ask').value;try{await navigator.clipboard.writeText(t);$('#aimsg').textContent='已复制，粘贴到任意 AI 对话即可。'}catch(_){const p=$('#promptbox');p.hidden=false;p.value=t;p.select();$('#aimsg').textContent='请手动复制下面的文字。'}}
  else if(d.act==='save'){const old=S.records.find(r=>r.id===S.res.id);const ai=S.chat.filter(m=>m.role==='assistant').map(m=>m.content).join('\n\n').slice(0,20000);const ok=await saveRec({id:S.res.id,t:S.res.t,c:JSON.parse(JSON.stringify(S.res)),ai,note:old?.note||''});const el=$('#savemsg');if(el)el.textContent=ok?'已保存，可在“记录”里补写应验结果。':'保存失败，请稍后再试。'}
 });
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='tier')tier=t.value;
- else if(t.id==='apipick'){busy?.abort();store.pick=t.value;S.chat=[];api=conf(store.pick);keep();sample=api.key?ownAsk:null;render();const d=$('#apikey').closest('details');d.open=true}});
+ });
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='q')S.q=t.value;else if(t.id==='txt')wordFields();else if(t.id==='find'){S.find=t.value.trim();$('#g64').innerHTML=grid()}
  else if(t.id==='dt'&&t.value){const d=new Date(t.value),L=lunar(d);$('#hz').value=hourNum(d.getHours());if(L){$('#yz').value=L.yz;$('#lm').value=L.m;$('#ld').value=L.d}}});
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TABS[h]&&h!==S.tab){S.tab=h;render()}});
