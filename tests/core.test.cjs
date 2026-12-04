@@ -20,7 +20,7 @@ const toneEnd = scripts[1].indexOf("\nconst strokeOf", toneStart);
 assert.ok(toneStart >= 0 && toneEnd > toneStart, "tone conversion helper must be extractable");
 vm.runInContext(scripts[1].slice(toneStart, toneEnd) + "\nglobalThis.__toneResults = ['一','二','三','四'].map(toneOf);", context);
 assert.deepEqual(Array.from(context.__toneResults), [1, 1, 2, 3], "Mandarin tones map to 平、上、去 groups");
-assert.ok(html.includes("多音字请核对实际读音"), "tone-based word divination must warn about polyphonic readings");
+assert.ok(html.includes("多音字请核对读音"), "tone-based word divination must warn about polyphonic readings");
 const caseStart = scripts[1].indexOf("const CASES=[");
 const caseEnd = scripts[1].indexOf("\nfunction pageCase", caseStart);
 assert.ok(caseStart >= 0 && caseEnd > caseStart, "built-in classical case list must be extractable");
