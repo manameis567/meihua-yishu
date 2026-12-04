@@ -12,8 +12,8 @@ for (const [index, source] of scripts.entries()) {
 const core = scripts[1].split("// ---------- 状态与存储 ----------")[0];
 const context = { console };
 vm.createContext(context);
-vm.runInContext(core + "\nglobalThis.__core = { H, T, cast, analyze, yaoName, REL };", context);
-const { H, cast, analyze, yaoName, REL } = context.__core;
+vm.runInContext(core + "\nglobalThis.__core = { H, T, cast, analyze, yaoName, REL, bitsOf };", context);
+const { H, cast, analyze, yaoName, REL, bitsOf } = context.__core;
 
 assert.equal(H.length, 64, "all 64 hexagrams must be present");
 assert.equal(new Set(H.map(h => h.up + "," + h.lo)).size, 64, "hexagram trigram pairs must be unique");
@@ -55,4 +55,17 @@ assert.equal(guanmei.bian.name, "咸");
 assert.equal(guanmei.ti, 2, "观梅占: 兑为体");
 assert.equal(guanmei.yong, 3, "观梅占: 离为用");
 assert.equal(guanmei.r.yong, "yk", "火克金");
+
+// 《梅花易数》卷一“乾坤无互，互其变卦”：纯乾、纯坤先变，再取互卦。
+for (const pure of [1, 2]) {
+  for (let movingLine = 1; movingLine <= 6; movingLine++) {
+    const result = analyze(cast(pure === 1 ? 1 : 8, pure === 1 ? 1 : 8, movingLine, {}));
+    const changedBits = bitsOf(result.bian);
+    const expectedMutualBits = changedBits.slice(1, 4) + changedBits.slice(2, 5);
+    const expectedMutual = H.find(h => bitsOf(h) === expectedMutualBits);
+    assert.ok(expectedMutual, "expected mutual hexagram for pure Qian/Kun");
+    assert.equal(result.hu.name, expectedMutual.name, "pure Qian/Kun must take mutual from changed hexagram");
+  }
+}
+
 console.log("PASS: 64 hexagrams; " + combinations + " cast combinations; 观梅占 regression; 体用 and 用九/用六 labels.");
