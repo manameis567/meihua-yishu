@@ -4,7 +4,7 @@
   "private": true,
   "description": "梅花易数研究与象数推演系统",
   "scripts": {
-    "test": "node tests/core.test.cjs"
+    "test": "node tests/core.test.cjs && node tests/function.test.cjs"
   },
   "engines": {
     "node": ">=18"
