@@ -177,7 +177,8 @@ const relName=(r,w)=>({ys:w+'生体',he:w+'与体比和',tk:'体克'+w,ts:'体�
 const MATTERS={综合:null,事业求名:null,求财:null,交易合作:null,婚恋:null,家宅:null,出行:null,行人音讯:null,疾病健康:null,失物:null,官讼纠纷:null,学业考试:null,谒见求人:null};
 
 // 农历
-function lunar(d){try{const p=new Intl.DateTimeFormat('en-u-ca-chinese',{year:'numeric',month:'numeric',day:'numeric'}).formatToParts(d);const g=k=>p.find(x=>x.type===k)?.value;const ms=g('month'),y=+(g('relatedYear')||g('year')),m=Number(ms?.match(/\d+/)?.[0]||0),day=Number(g('day'));if(!y||y<1900||!Number.isInteger(m)||m<1||m>12||!Number.isInteger(day)||day<1||day>30)return null;return{y,m,leap:/bis|闰/i.test(ms),d:day,yz:yearBranch(y)}}catch(e){return null}}
+function lunarParts(monthValue,dayValue,yearValue){const ms=String(monthValue??''),y=Number(yearValue),m=Number(ms.match(/\d+/)?.[0]||0),day=Number(dayValue);if(!Number.isInteger(y)||y<1900||!Number.isInteger(m)||m<1||m>12||!Number.isInteger(day)||day<1||day>30)return null;return{y,m,leap:/bis|闰/i.test(ms),d:day,yz:yearBranch(y)}}
+function lunar(d){try{const p=new Intl.DateTimeFormat('en-u-ca-chinese',{year:'numeric',month:'numeric',day:'numeric'}).formatToParts(d);const g=k=>p.find(x=>x.type===k)?.value;return lunarParts(g('month'),g('day'),g('relatedYear')||g('year'))}catch(e){return null}}
 const hourNum=h=>Math.floor((h+1)/2)%12+1;
 
 function cast(up,lo,mv,meta){return{up:mod(up,8),lo:mod(lo,8),mv:mod(mv,6),...meta}}
