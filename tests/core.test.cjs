@@ -62,6 +62,8 @@ assert.equal(H.length, 64, "all 64 hexagrams must be present");
 assert.ok(html.includes("非《周易》经传原文"), "modern category interpretations must be labeled as non-classical text");
 assert.ok(html.includes("本卦 · 整体"), "the base hexagram must not be reduced to a simplistic cause label");
 assert.equal(new Set(H.map(h => h.up + "," + h.lo)).size, 64, "hexagram trigram pairs must be unique");
+const kingWenPairs = "乾11 坤88 屯64 蒙76 需61 讼16 师86 比68 小畜51 履12 泰81 否18 同人13 大有31 谦87 豫48 随24 蛊75 临82 观58 噬嗑34 贲73 剥78 复84 无妄14 大畜71 颐74 大过25 坎66 离33 咸27 恒45 遁17 大壮41 晋38 明夷83 家人53 睽32 蹇67 解46 损72 益54 夬21 姤15 萃28 升85 困26 井65 革23 鼎35 震44 艮77 渐57 归妹42 丰43 旅37 巽55 兑22 涣56 节62 中孚52 小过47 既济63 未济36".split(" ");
+assert.deepEqual(H.map(h => h.name + h.up + h.lo), kingWenPairs, "the 64 hexagrams must follow King Wen order with canonical trigram pairs");
 for (const h of H) {
   assert.ok(h.yao.length === 6 || ((h.n === 1 || h.n === 2) && h.yao.length === 7), "invalid line count in " + h.name);
   assert.ok(h.ci && h.xiang && h.da, "missing core text in " + h.name);
