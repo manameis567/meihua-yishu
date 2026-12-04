@@ -12,8 +12,8 @@ for (const [index, source] of scripts.entries()) {
 const core = scripts[1].split("// ---------- 状态与存储 ----------")[0];
 const context = { console };
 vm.createContext(context);
-vm.runInContext(core + "\nglobalThis.__core = { H, T, cast, analyze, yaoName, REL, bitsOf, numMoveSum, wordMoveSum, validWordParts, splitWordValues };", context);
-const { H, cast, analyze, yaoName, REL, bitsOf, numMoveSum, wordMoveSum, validWordParts, splitWordValues } = context.__core;
+vm.runInContext(core + "\nglobalThis.__core = { H, T, cast, analyze, yaoName, REL, bitsOf, numMoveSum, wordMoveSum, validWordParts, splitWordValues, isWhole };", context);
+const { H, cast, analyze, yaoName, REL, bitsOf, numMoveSum, wordMoveSum, validWordParts, splitWordValues, isWhole } = context.__core;
 const caseStart = scripts[1].indexOf("const CASES=[");
 const caseEnd = scripts[1].indexOf("\nfunction pageCase", caseStart);
 assert.ok(caseStart >= 0 && caseEnd > caseStart, "built-in classical case list must be extractable");
@@ -94,6 +94,12 @@ assert.equal(wordMoveSum(7, 5, 9), 12, "character divination moving line uses on
 assert.equal(validWordParts(1, 0, 1), true, "a one-character word may have no stroke on one side");
 assert.equal(validWordParts(1, 0, 0), false, "a one-character word must contain at least one stroke");
 assert.equal(validWordParts(2, 0, 3), false, "multi-character groups must both contain values");
+assert.equal(isWhole(3), true, "positive integer inputs are valid");
+assert.equal(isWhole(3.5), false, "fractional inputs must not be silently truncated");
+assert.equal(isWhole(0), false, "ordinary number inputs must be positive");
+assert.equal(isWhole(0, true), true, "a one-character side may have zero strokes");
+assert.equal(isWhole(-1, true), false, "stroke counts cannot be negative");
+assert.ok(html.includes("填写第三个数前，请先填写第二个数"), "three-number method must reject a missing second number");
 assert.deepEqual(Array.from(splitWordValues([1, 4, 3, 3, 1, 1])), [8, 5], "classic 今日動靜如何 example splits into 8 and 5");
 assert.equal(wordMoveSum(...splitWordValues([1, 4, 3, 3, 1, 1])) % 6, 1, "classic six-character example moves the first line");
 assert.deepEqual(Array.from(splitWordValues(Array(11).fill(1))), [5, 6], "eleven-character method splits by count, not tones");
