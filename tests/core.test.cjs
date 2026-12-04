@@ -14,6 +14,34 @@ const context = { console };
 vm.createContext(context);
 vm.runInContext(core + "\nglobalThis.__core = { H, T, cast, analyze, yaoName, REL, bitsOf, numMoveSum, wordMoveSum, validWordParts, splitWordValues };", context);
 const { H, cast, analyze, yaoName, REL, bitsOf, numMoveSum, wordMoveSum, validWordParts, splitWordValues } = context.__core;
+const caseStart = scripts[1].indexOf("const CASES=[");
+const caseEnd = scripts[1].indexOf("\\nfunction pageCase", caseStart);
+assert.ok(caseStart >= 0 && caseEnd > caseStart, "built-in classical case list must be extractable");
+vm.runInContext(scripts[1].slice(caseStart, caseEnd) + "\\nglobalThis.__cases = CASES;", context);
+const cases = context.__cases;
+const expectedCases = {
+  "观梅占": ["革", "姤", "咸", 2, 3],
+  "牡丹占": ["姤", "乾", "鼎", 5, 1],
+  "邻夜扣门借物占": ["姤", "乾", "巽", 5, 1],
+  "今日动静占": ["升", "归妹", "泰", 8, 5],
+  "西林寺牌额占": ["剥", "坤", "艮", 7, 8],
+  "老人有忧色占": ["姤", "乾", "巽", 5, 1],
+  "少年有喜色占": ["贲", "解", "家人", 3, 7],
+  "牛哀鸣占": ["师", "复", "升", 8, 6],
+  "鸡悲鸣占": ["小畜", "睽", "乾", 1, 5]
+};
+assert.equal(cases.length, Object.keys(expectedCases).length, "all registered classical cases must be covered");
+for (const item of cases) {
+  const [benName, huName, bianName, body, use] = expectedCases[item[0]] || [];
+  assert.ok(benName, "missing expected result for case " + item[0]);
+  const result = analyze(cast(item[1], item[2], item[3], {}));
+  assert.equal(result.ben.name, benName, item[0] + " base hexagram");
+  assert.equal(result.hu.name, huName, item[0] + " mutual hexagram");
+  assert.equal(result.bian.name, bianName, item[0] + " changed hexagram");
+  assert.equal(result.ti, body, item[0] + " body trigram");
+  assert.equal(result.yong, use, item[0] + " use trigram");
+}
+
 
 assert.equal(H.length, 64, "all 64 hexagrams must be present");
 assert.ok(html.includes("非《周易》经传原文"), "modern category interpretations must be labeled as non-classical text");
