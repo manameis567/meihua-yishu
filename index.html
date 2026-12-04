@@ -180,7 +180,8 @@ function analyze(c){
  const ben=find(c.up,c.lo),b=bitsOf(ben),i=c.mv-1;
  const bian=fromBits(b.slice(0,i)+flip(b[i])+b.slice(i+1));
  // 互卦按六爻自下而上取二三四爻为下互、三四五爻为上互
- const huBits=b.slice(1,4)+b.slice(2,5);
+ const huSource=(ben.n===1||ben.n===2)?bitsOf(bian):b;
+ const huBits=huSource.slice(1,4)+huSource.slice(2,5);
  const hu=fromBits(huBits);
  const lowerMoves=c.mv<=3;
  const ti=lowerMoves?c.up:c.lo,yong=lowerMoves?c.lo:c.up,bg=lowerMoves?bian.lo:bian.up;
