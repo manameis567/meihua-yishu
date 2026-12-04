@@ -1,4 +1,12 @@
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+
+const netlifyConfig = fs.readFileSync(path.join(__dirname, "..", "netlify.toml"), "utf8");
+assert.ok(netlifyConfig.includes("X-Frame-Options = \"DENY\""), "Netlify must prevent clickjacking");
+assert.ok(netlifyConfig.includes("script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net"), "CSP must allow the app and script CDN");
+assert.ok(netlifyConfig.includes("connect-src 'self'"), "browser API calls must stay same-origin");
+assert.ok(netlifyConfig.includes("font-src 'self' https://fonts.gstatic.com"), "CSP must allow the configured font provider");
 
 (async () => {
   const { default: handler } = await import("../netlify/functions/chat.mjs");
