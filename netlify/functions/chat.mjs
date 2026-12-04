@@ -96,6 +96,15 @@ export default async (request) => {
     });
 
     if (!upstream.ok) {
+      if (upstream.status === 429) {
+        return json(429, { code: "rate_limited", error: "模型服务商暂时限制了请求频率或额度，请稍后重试。" });
+      }
+      if (upstream.status === 401 || upstream.status === 403) {
+        return json(502, { code: "upstream_auth", error: "模型服务商拒绝了请求，请检查服务器端 API Key 和权限。" });
+      }
+      if (upstream.status === 402) {
+        return json(502, { code: "upstream_billing", error: "模型服务商账户余额或账单状态异常，请检查服务商控制台。" });
+      }
       return json(502, {
         code: "upstream_error",
         error: `模型服务暂时返回错误（HTTP ${upstream.status}）。请检查服务商、模型名称和账户额度。`
