@@ -46,6 +46,7 @@ assert.ok(youthCase[6].includes("震木生体、坎水克体"), "the youth case 
 assert.ok(!youthCase[7].includes("用生体为喜"), "the youth case must not claim use generates body");
 const cowCase = cases.find(item => item[0] === "牛哀鸣占");
 assert.ok(cowCase[6].includes("变卦见巽木克体"), "the cow case must distinguish the changed trigram from the mutual trigram");
+assert.ok(cowCase[6].includes("原文称“互变俱克”"), "the cow case must preserve the source-text discrepancy");
 for (const item of cases) {
   const [benName, huName, bianName, body, use] = expectedCases[item[0]] || [];
   assert.ok(benName, "missing expected result for case " + item[0]);
