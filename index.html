@@ -241,7 +241,7 @@ function form(){
  <div class="row"><label>年支<select id="yz">${brOpts(L?.yz||1)}</select></label>${num('lm','农历月',L?.m||1)}${num('ld','农历日',L?.d||1)}${hourSel}</div>
  <p class="mute">(年+月+日) ÷8 得上卦；再加时辰数 ÷8 得下卦；总数 ÷6 得动爻。闰月按本月计；23点起算子时，日期仍按当天，如从“子时换日”请把日数加一。</p>`;
  if(m==='num')return `<div class="row">${num('n1','第一个数')}${num('n2','第二个数（选填）')}${num('n3','第三个数（选填）')}${hourSel}</div>
- <label class="row" style="flex-direction:row"><input type="checkbox" id="addh" checked> 动爻加时辰数</label>
+ <label class="row" style="flex-direction:row"><input type="checkbox" id="addh" checked> 两数起卦时，动爻加时辰数</label>
  <ul class="mute"><li>一个数（物数、声音）：数为上卦，时辰为下卦，两者之和取动爻。</li><li>两个数：前为上卦，后为下卦，和（加时）取动爻。丈尺、尺寸同理：丈数在上，尺数在下。</li><li>三个数（后人常用）：依次为上卦、下卦、动爻，不再加时。</li></ul>`;
  if(m==='word')return `<label>写下一个字、词或一句话<input id="txt" maxlength="40" placeholder="如：西林、今日动静如何"></label><div id="strokes"></div><div class="row">${hourSel}</div>
  <label class="row" style="flex-direction:row"><input type="checkbox" id="addh"> 动爻加时辰数</label>
