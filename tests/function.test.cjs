@@ -9,6 +9,7 @@ assert.ok(netlifyConfig.includes("connect-src 'self'"), "browser API calls must 
 assert.ok(netlifyConfig.includes("font-src 'self' https://fonts.gstatic.com"), "CSP must allow the configured font provider");
 
 (async () => {
+  const { default: analyticsConfig } = await import("../netlify/functions/posthog-config.mjs");
   const { default: handler } = await import("../netlify/functions/chat.mjs");
   const saved = {
     AI_API_KEY: process.env.AI_API_KEY,
@@ -23,6 +24,18 @@ assert.ok(netlifyConfig.includes("font-src 'self' https://fonts.gstatic.com"), "
   });
 
   try {
+    const previousPosthogToken=process.env.POSTHOG_PROJECT_TOKEN;
+    delete process.env.POSTHOG_PROJECT_TOKEN;
+    let analyticsResponse=await analyticsConfig(new Request("https://example.net/.netlify/functions/posthog-config",{headers:{host:"example.net",origin:"https://example.net"}}));
+    assert.equal(analyticsResponse.status,503,"analytics stays disabled until configured");
+    process.env.POSTHOG_PROJECT_TOKEN="phc_test_public_project_token";
+    analyticsResponse=await analyticsConfig(new Request("https://example.net/.netlify/functions/posthog-config",{headers:{host:"example.net",origin:"https://attacker.example"}}));
+    assert.equal(analyticsResponse.status,403,"analytics config rejects cross-origin requests");
+    analyticsResponse=await analyticsConfig(new Request("https://example.net/.netlify/functions/posthog-config",{headers:{host:"example.net",origin:"https://example.net"}}));
+    assert.equal(analyticsResponse.status,200);
+    assert.deepEqual(await analyticsResponse.json(),{token:"phc_test_public_project_token",host:"https://eu.i.posthog.com"});
+    if(previousPosthogToken===undefined)delete process.env.POSTHOG_PROJECT_TOKEN;else process.env.POSTHOG_PROJECT_TOKEN=previousPosthogToken;
+
     delete process.env.AI_API_KEY;
     delete process.env.AI_MODEL;
     let response = await handler(req({ messages: [{ role: "user", content: "hello" }] }));
