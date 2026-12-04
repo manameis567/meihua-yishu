@@ -426,7 +426,7 @@ function showAnalyticsConsent(){const panel=document.getElementById('analytics-c
 function setAnalyticsChoice(choice){
  try{localStorage.setItem(ANALYTICS_CONSENT_KEY,choice)}catch(e){}
  const panel=document.getElementById('analytics-consent');if(panel)panel.hidden=true;
- if(choice==='accept')enableAnalytics();
+ if(choice==='accept'){if(posthogReady&&window.posthog&&window.posthog.opt_in_capturing)window.posthog.opt_in_capturing();else enableAnalytics();}
  else if(posthogReady&&window.posthog&&window.posthog.opt_out_capturing)window.posthog.opt_out_capturing();
 }
 document.addEventListener('click',e=>{
@@ -463,7 +463,7 @@ document.addEventListener('change',e=>{const t=e.target;if(t.id==='tier')tier=t.
  });
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='q')S.q=t.value;else if(t.id==='txt')wordFields();else if(t.id==='find'){S.find=t.value.trim();$('#g64').innerHTML=grid()}
  else if(t.id==='dt'&&t.value){const d=new Date(t.value),L=lunar(d);$('#hz').value=hourNum(d.getHours());if(L){$('#yz').value=L.yz;$('#lm').value=L.m;$('#ld').value=L.d}}});
-window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TABS[h]&&h!==S.tab){S.tab=h;render()}});
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TABS[h]&&h!==S.tab){S.tab=h;render();analyticsTrack('$pageview')}});
 if(TABS[location.hash.slice(1)])S.tab=location.hash.slice(1);
 render();
 </script>
