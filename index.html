@@ -261,7 +261,7 @@ function wordFields(){
  const cs=[...($('#txt')?.value||'')].filter(c=>/\p{Script=Han}/u.test(c)),n=cs.length,box=$('#strokes');if(!box)return;
  if(!n){box.innerHTML='';return}
  if(n===1)box.innerHTML=`<div class="row">${num('sl','左（上）半笔画')}${num('sr','右（下）半笔画')}</div><p class="mute">“${esc(cs[0])}”共 ${strokeOf(cs[0])||'？'} 画，请按实际字形左右拆分后填入；古书异体与现代规范笔画可能不同，须人工核对。</p>`;
- else if(n<=10){const tone=n>=4;box.innerHTML=`<div class="row">${cs.map((c,i)=>num('c'+i,`${esc(c)} ${tone?'声调数':'笔画'}`,tone?toneOf(c):strokeOf(c))).join('')}</div><p class="mute">已自动填入${tone?'普通话声调（轻声按1；古入声字请改为4）':'简体规范笔画（古书异体、特定字形可能不同，可自行修改）'}。空白处请手填。${!tone?'例如卷一“西林寺”占例原文记“西”七画，现代规范“西”为六画；复现原例应按原文手动改为七。':''}</p>`}
+ else if(n<=10){const tone=n>=4;box.innerHTML=`<div class="row">${cs.map((c,i)=>num('c'+i,`${esc(c)} ${tone?'声调数':'笔画'}`,tone?toneOf(c):strokeOf(c))).join('')}</div><p class="mute">已自动填入${tone?'普通话默认读音声调（轻声按1；多音字请核对实际读音；古入声字请改为4）':'简体规范笔画（古书异体、特定字形可能不同，可自行修改）'}。空白处请手填。${!tone?'例如卷一“西林寺”占例原文记“西”七画，现代规范“西”为六画；复现原例应按原文手动改为七。':''}</p>`}
  else box.innerHTML=`<p class="mute">共 ${n} 字，按字数起卦。</p>`;
 }
 function doCast(){
