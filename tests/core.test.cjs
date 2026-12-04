@@ -6,6 +6,9 @@ const assert = require("node:assert/strict");
 const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].map(m => m[1]);
 assert.equal(scripts.length, 2, "expected the CDN tag and one application script");
+for (const [index, source] of scripts.entries()) {
+  new vm.Script(source, { filename: "inline-script-" + index + ".js" });
+}
 const core = scripts[1].split("// ---------- 状态与存储 ----------")[0];
 const context = { console };
 vm.createContext(context);
