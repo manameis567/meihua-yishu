@@ -301,8 +301,8 @@ function pageGua(){
  ${[['用卦（当前所问）',r.yong,'用',y],['下互（过程）',r.hu1,'下互',T[hu.lo]],['上互（过程）',r.hu2,'上互',T[hu.up]],['变卦（变化趋向）',r.bian,'变卦',T[A.bg]]].map(([a,k,w,g])=>`<tr><td>${a}</td><td>${g.n}（${g.el}）</td><td>${relName(k,w)}</td><td>${REL[k]?.[1]||'关系说明待补充。'}</td></tr>`).join('')}</table></div>
  <p class="mute">应期不由单一五行关系自动推出；需结合动爻、卦气、占时及具体问题另行分析。</p></section>
  <section class="box" id="aibox"><h2>AI 解卦</h2><label>补充背景或追问<textarea id="ask" maxlength="500" placeholder="可留空，直接点“请 AI 解卦”"></textarea></label>
- <div class="row">${sample?`<button class="go" data-act="ai">${S.chat.length?'继续追问':'请 AI 解卦'}</button><button data-act="stop">停止</button>`:''}<button data-act="copy">复制解卦提示词</button><span id="aimsg" class="mute" role="status">${sample?(OWN?'AI 服务端代理待配置或已就绪。':'AI 助手已连接。'):OWN?'AI 服务端代理待部署配置，可先复制提示词。':'这里暂时用不了内置 AI，可复制提示词到任意 AI 使用。'}</span></div>
- ${OWN?serverBox():sample?tierBox():''}<textarea id="promptbox" hidden></textarea><div id="chat">${chatHTML()}</div></section>
+ <div class="row">${sample?`<button class="go" data-act="ai">${S.chat.length?'继续追问':'请 AI 解卦'}</button><button data-act="stop">停止</button>`:''}<button data-act="copy">复制解卦提示词</button><span id="aimsg" class="mute" role="status">${sample?(OWN?'AI 通过服务端代理调用，需完成部署配置。':'AI 助手已连接。'):OWN?'AI 服务端代理待部署配置，可先复制提示词。':'这里暂时用不了内置 AI，可复制提示词到任意 AI 使用。'}</span></div>
+ ${OWN?serverBox()+tierBox():sample?tierBox():''}<textarea id="promptbox" hidden></textarea><div id="chat">${chatHTML()}</div></section>
  <section class="box"><h2>卦图</h2>${scene(ben)}</section>
  <section class="box"><h2>周易经文</h2><h3>本卦 ${full(ben)}</h3><p>卦辞：${ben.ci}</p><p>大象：${ben.xiang}</p><p class="plum">动爻 ${yaoName(ben,mi)}：${ben.yao[mi]}</p>
  <h3>变卦 ${full(bian)}</h3><p>卦辞：${bian.ci}</p><p>大象：${bian.xiang}</p><p>互卦 ${full(hu)}：${hu.da}</p></section>
