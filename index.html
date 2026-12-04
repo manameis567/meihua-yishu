@@ -288,6 +288,7 @@ function pageCast(){return `<section class="box"><h2>一、所问何事</h2>
 
 const guaBtn=(h,label,mv)=>`<button class="gua" data-open="${h.n}"><span class="mute">${label}</span>${draw(h,mv)}<b class="serif">${full(h)}</b></button>`;
 const topics=h=>`<table><tr><th>大意</th><td>${h.da}</td></tr><tr><th>事业</th><td>${h.work}</td></tr><tr><th>财运</th><td>${h.money}</td></tr><tr><th>婚恋</th><td>${h.love}</td></tr><tr><th>家庭</th><td>${h.home}</td></tr></table>`;
+const sourceNotice=()=>`<p class="mute">文本说明：卦辞、大象与爻辞目前按通行文本整理，逐条版本校勘尚未完成；请勿将其视为已完成底本校勘的定本。可对照<a href="https://zh.wikisource.org/zh-hans/梅花易数/卷一" target="_blank" rel="noopener">《梅花易数》卷一在线转录</a>。古籍原图未核验前不以程序绘图替代。</p>`;
 
 function pageGua(){
  const c=S.res;if(!c)return `<section class="box"><p>还没有起卦。</p><div><button class="go" data-go="cast">去起卦</button></div></section>`;
@@ -304,7 +305,7 @@ function pageGua(){
  <div class="row">${sample?`<button class="go" data-act="ai">${S.chat.length?'继续追问':'请 AI 解卦'}</button><button data-act="stop">停止</button>`:''}<button data-act="copy">复制解卦提示词</button><span id="aimsg" class="mute" role="status">${sample?(OWN?'AI 通过服务端代理调用，需完成部署配置。':'AI 助手已连接。'):OWN?'AI 服务端代理待部署配置，可先复制提示词。':'这里暂时用不了内置 AI，可复制提示词到任意 AI 使用。'}</span></div>
  ${OWN?serverBox()+tierBox():sample?tierBox():''}<textarea id="promptbox" hidden></textarea><div id="chat">${chatHTML()}</div></section>
  <section class="box"><h2>卦图</h2>${scene(ben)}</section>
- <section class="box"><h2>周易经文</h2><h3>本卦 ${full(ben)}</h3><p>卦辞：${ben.ci}</p><p>大象：${ben.xiang}</p><p class="plum">动爻 ${yaoName(ben,mi)}：${ben.yao[mi]}</p>
+ <section class="box"><h2>周易经文</h2>${sourceNotice()}<h3>本卦 ${full(ben)}</h3><p>卦辞：${ben.ci}</p><p>大象：${ben.xiang}</p><p class="plum">动爻 ${yaoName(ben,mi)}：${ben.yao[mi]}</p>
  <h3>变卦 ${full(bian)}</h3><p>卦辞：${bian.ci}</p><p>大象：${bian.xiang}</p><p>互卦 ${full(hu)}：${hu.da}</p></section>
  <section class="box"><h2>分类解读</h2><p class="mute">按卦义整理的白话解读（《周易》原文本身不分门类）。</p><h3>现状：${ben.name}</h3>${topics(ben)}<h3>结果：${bian.name}</h3>${topics(bian)}</section>
  <section class="box"><h2>其他观察</h2><p>当前用卦与体卦的关系：<b>${REL[r.yong][0]}</b>。这只是体用生克的一项依据，不代表最终吉凶结论。</p>
@@ -367,7 +368,7 @@ function pageLearn(){return pageIntro()+`<section class="box"><h2>六十四卦</
  <section class="box" id="detail">${detail()}</section>${quizBox()}`}
 const grid=()=>H.filter(h=>!S.find||full(h).includes(S.find)).map(h=>`<button data-sel="${h.n}" aria-pressed="${S.sel===h.n}"><b>${h.name}</b><span class="mute">${h.n} ${T[h.up].s}${T[h.lo].s}</span></button>`).join('')||'<p>没有匹配的卦。</p>';
 function detail(){const h=H[S.sel-1];return `<div class="row">${draw(h)}<div><h2>第${h.n}卦 ${full(h)}</h2><p class="mute">上${T[h.up].n}（${T[h.up].x}，${T[h.up].el}） 下${T[h.lo].n}（${T[h.lo].x}，${T[h.lo].el}）</p></div></div>
- <p><b>卦辞：</b>${h.ci}</p><p><b>大象：</b>${h.xiang}</p>${topics(h)}<h3>爻辞（自下而上）</h3><table>${h.yao.map((y,i)=>`<tr><th>${i<6?yaoName(h,i):h.n===1?'用九':'用六'}</th><td>${y}</td></tr>`).join('')}</table>${scene(h)}
+ ${sourceNotice()}<p><b>卦辞：</b>${h.ci}</p><p><b>大象：</b>${h.xiang}</p>${topics(h)}<h3>爻辞（自下而上）</h3><table>${h.yao.map((y,i)=>`<tr><th>${i<6?yaoName(h,i):h.n===1?'用九':'用六'}</th><td>${y}</td></tr>`).join('')}</table>${scene(h)}
  <div class="row"><button data-sel="${h.n>1?h.n-1:64}" data-scroll>上一卦</button><button data-sel="${h.n<64?h.n+1:1}" data-scroll>下一卦</button></div>`}
 function pageIntro(){return `<section class="box"><h2>新手入门</h2>
  <details open><summary>五步看懂一卦</summary><ol><li>起卦：得上卦、下卦、动爻。</li><li>排三卦：本卦看起因，互卦（二三四爻、三四五爻）看过程，动爻阴阳翻转得变卦看结果；纯乾、纯坤按卷一“乾坤无互，互其变卦”处理。</li><li>分体用：有动爻的经卦是用（事），另一个是体（我）。</li><li>看体用：记录用生体、比和、体克用、体生用、用克体等关系，先说明其象意，不将某一种关系直接等同最终吉凶。</li><li>参爻辞与外应：读动爻爻辞，结合当时所见所闻。</li></ol></details>
