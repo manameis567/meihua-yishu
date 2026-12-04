@@ -177,6 +177,7 @@ const hourNum=h=>Math.floor((h+1)/2)%12+1;
 function cast(up,lo,mv,meta){return{up:mod(up,8),lo:mod(lo,8),mv:mod(mv,6),...meta}}
 function numMoveSum(first,second,hour,addHour){return first+(second||hour)+(second&&addHour?hour:0)}
 function wordMoveSum(upper,lower){return upper+lower}
+function validWordParts(count,upper,lower){return count===1?upper>=0&&lower>=0&&upper+lower>0:upper>0&&lower>0}
 
 function analyze(c){
  const ben=find(c.up,c.lo),b=bitsOf(ben),i=c.mv-1;
@@ -272,7 +273,7 @@ function doCast(){
   else{const s=numMoveSum(a,0,hv,false);c=cast(a,hv,s,meta([`上卦 ${a}→${mod(a,8)}，下卦为时辰 ${hv}→${mod(hv,8)}`,`动爻：${a}+${hv}=${s}→${mod(s,6)}`]))}}
  else if(m==='word'){const cs=[...$('#txt').value].filter(x=>/\p{Script=Han}/u.test(x)),n=cs.length;if(!n)return fail('请先写下汉字。');
   let a,b;if(n===1){a=v('sl');b=v('sr')}else if(n<=10){const vals=cs.map((_,i)=>v('c'+i));if(vals.some(x=>x<1))return fail('每个字下面的数字都要填。');const h=Math.floor(n/2),sum=x=>x.reduce((p,q)=>p+q,0);a=sum(vals.slice(0,h));b=sum(vals.slice(h))}else{a=Math.floor(n/2);b=n-a}
-  if(!(a>0&&b>0))return fail('请填写上下两部分的笔画数。');const s=wordMoveSum(a,b);
+  if(!validWordParts(n,a,b))return fail(n===1?'请填写该字左右两部分的笔画数，至少一侧不为零。':'请填写上下两部分的笔画数。');const s=wordMoveSum(a,b);
   c=cast(a,b,s,meta([`上卦 ${a}→${mod(a,8)}，下卦 ${b}→${mod(b,8)}`,`动爻：${a}+${b}=${s}→${mod(s,6)}`]));c.word=$('#txt').value}
  else if(m==='thing'){const a=v('obj'),b=v('dir'),s=a+b+hv;c=cast(a,b,s,meta([`上卦（物）${T[a].n}${a}，下卦（方位）${T[b].n}${b}`,`动爻：${a}+${b}+时${hv}=${s}→${mod(s,6)}`]))}
  else c=cast(v('mu'),v('ml'),v('mm'),meta(['手动指定上下卦与动爻']));
