@@ -29,9 +29,12 @@ npm test
    - `AI_API_KEY`：模型服务商的 API Key。
    - `AI_MODEL`：服务商提供的准确模型 ID。
    - `AI_API_URL`：可选，默认 OpenAI 兼容的 Chat Completions 地址；使用其他兼容服务时填写完整 HTTPS 请求地址。
+   - `POSTHOG_PROJECT_TOKEN`：可选，PostHog 欧盟云项目公开 token；只在用户同意匿名统计后使用。
 4. 保存环境变量并重新部署。
 
-API Key 只能放在 Netlify 环境变量中，绝不能写入 `index.html`、提交到 Git 或放进浏览器 localStorage。具体模型 ID 和接口地址以你选择的服务商官方控制台为准。
+AI API Key 只能放在 Netlify 环境变量中，绝不能写入 `index.html`、提交到 Git 或放进浏览器 localStorage。PostHog 项目 token 是供浏览器 SDK 使用的公开标识，但也通过同源函数按需提供；不得使用个人 API Key 或 Project Secret Key。具体模型 ID 和接口地址以你选择的服务商官方控制台为准。
+
+PostHog 统计默认关闭，访客明确同意后才加载 SDK。只发送页面访问、起卦完成和 AI 解卦请求等不含输入内容的事件；关闭自动点击采集和 Session Replay。上线时在 Netlify 设置 `POSTHOG_PROJECT_TOKEN`，并在隐私政策中说明匿名统计及用户撤回方式。
 
 ## 经典资料来源
 
