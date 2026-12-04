@@ -48,6 +48,20 @@ const assert = require("node:assert/strict");
     assert.equal(upstreamRequest.body.model, "test-model");
     assert.equal(upstreamRequest.body.max_tokens, 9000);
 
+    global.fetch = async () => new Response("{}", { status: 429 });
+    response = await handler(req({ messages: [{ role: "user", content: "请解卦" }] }));
+    assert.equal(response.status, 429, "provider rate limits should be surfaced");
+    assert.equal((await response.json()).code, "rate_limited");
+
+    global.fetch = async () => new Response("{}", { status: 401 });
+    response = await handler(req({ messages: [{ role: "user", content: "请解卦" }] }));
+    assert.equal(response.status, 502);
+    assert.equal((await response.json()).code, "upstream_auth");
+
+    global.fetch = async () => new Response("{}", { status: 402 });
+    response = await handler(req({ messages: [{ role: "user", content: "请解卦" }] }));
+    assert.equal((await response.json()).code, "upstream_billing");
+
     process.env.AI_API_URL = "http://insecure.example/api";
     response = await handler(req({ messages: [{ role: "user", content: "hello" }] }));
     assert.equal(response.status, 500, "non-HTTPS upstream URLs must be rejected");
