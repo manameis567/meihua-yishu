@@ -1,0 +1,12 @@
+{
+  "name": "meihua-yishu",
+  "version": "0.2.0",
+  "private": true,
+  "description": "梅花易数研究与象数推演系统",
+  "scripts": {
+    "test": "node tests/core.test.cjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
