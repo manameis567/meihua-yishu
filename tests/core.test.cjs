@@ -60,6 +60,14 @@ assert.equal(guanmei.bian.name, "咸");
 assert.equal(guanmei.ti, 2, "观梅占: 兑为体");
 assert.equal(guanmei.yong, 3, "观梅占: 离为用");
 assert.equal(guanmei.r.yong, "yk", "火克金");
+const mudan = analyze(cast(1, 5, 5, {}));
+assert.equal(mudan.ben.name, "姤", "牡丹占: 天风姤");
+assert.equal(mudan.hu.name, "乾", "牡丹占: 互见重乾");
+assert.equal(mudan.bian.name, "鼎", "牡丹占: 五爻变鼎");
+assert.equal(mudan.ti, 5, "牡丹占: 巽木为体");
+assert.equal(mudan.yong, 1, "牡丹占: 乾金为用");
+assert.equal(mudan.r.yong, "yk", "牡丹占: 乾金克巽木");
+
 
 // 《梅花易数》卷一“乾坤无互，互其变卦”：纯乾、纯坤先变，再取互卦。
 for (const pure of [1, 2]) {
