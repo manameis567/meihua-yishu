@@ -12,8 +12,8 @@ for (const [index, source] of scripts.entries()) {
 const core = scripts[1].split("// ---------- 状态与存储 ----------")[0];
 const context = { console };
 vm.createContext(context);
-vm.runInContext(core + "\nglobalThis.__core = { H, T, cast, analyze, yaoName, REL, bitsOf };", context);
-const { H, cast, analyze, yaoName, REL, bitsOf } = context.__core;
+vm.runInContext(core + "\nglobalThis.__core = { H, T, cast, analyze, yaoName, REL, bitsOf, numMoveSum };", context);
+const { H, cast, analyze, yaoName, REL, bitsOf, numMoveSum } = context.__core;
 
 assert.equal(H.length, 64, "all 64 hexagrams must be present");
 assert.equal(new Set(H.map(h => h.up + "," + h.lo)).size, 64, "hexagram trigram pairs must be unique");
@@ -26,6 +26,7 @@ assert.equal(yaoName(H[1], 6), "用六", "坤卦 special line must be named 用�
 for (const key of ["ys", "he", "tk", "ts", "yk"]) {
   assert.equal(REL[key].length, 2, "relationship label and explanation required for " + key);
   assert.ok(REL[key][0] && REL[key][1], "empty relationship explanation for " + key);
+
 }
 
 let combinations = 0;
@@ -48,6 +49,10 @@ for (let upper = 1; upper <= 8; upper++) {
     }
   }
 }
+assert.equal(numMoveSum(7, 0, 9, true), 16, "one-number method must use the hour only once");
+assert.equal(numMoveSum(7, 5, 9, true), 21, "two-number method optionally adds the hour");
+assert.equal(numMoveSum(7, 5, 9, false), 12, "two-number method can omit the hour");
+
 const guanmei = analyze(cast(2, 3, 1, {}));
 assert.equal(guanmei.ben.name, "革");
 assert.equal(guanmei.hu.name, "姤");
