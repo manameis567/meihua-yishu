@@ -16,6 +16,8 @@ vm.runInContext(core + "\nglobalThis.__core = { H, T, cast, analyze, yaoName, RE
 const { H, cast, analyze, yaoName, REL, bitsOf, numMoveSum, wordMoveSum, validWordParts, splitWordValues } = context.__core;
 
 assert.equal(H.length, 64, "all 64 hexagrams must be present");
+assert.ok(html.includes("非《周易》经传原文"), "modern category interpretations must be labeled as non-classical text");
+assert.ok(html.includes("本卦 · 整体"), "the base hexagram must not be reduced to a simplistic cause label");
 assert.equal(new Set(H.map(h => h.up + "," + h.lo)).size, 64, "hexagram trigram pairs must be unique");
 for (const h of H) {
   assert.ok(h.yao.length === 6 || ((h.n === 1 || h.n === 2) && h.yao.length === 7), "invalid line count in " + h.name);
