@@ -12,8 +12,8 @@ for (const [index, source] of scripts.entries()) {
 const core = scripts[1].split("// ---------- 状态与存储 ----------")[0];
 const context = { console };
 vm.createContext(context);
-vm.runInContext(core + "\nglobalThis.__core = { H, T, cast, analyze, yaoName, REL, bitsOf, numMoveSum, wordMoveSum, validWordParts, splitWordValues, isWhole };", context);
-const { H, cast, analyze, yaoName, REL, bitsOf, numMoveSum, wordMoveSum, validWordParts, splitWordValues, isWhole } = context.__core;
+vm.runInContext(core + "\nglobalThis.__core = { H, T, cast, analyze, yaoName, REL, bitsOf, numMoveSum, wordMoveSum, validWordParts, splitWordValues, isWhole, yearBranch, hourNum };", context);
+const { H, cast, analyze, yaoName, REL, bitsOf, numMoveSum, wordMoveSum, validWordParts, splitWordValues, isWhole, yearBranch, hourNum } = context.__core;
 const caseStart = scripts[1].indexOf("const CASES=[");
 const caseEnd = scripts[1].indexOf("\nfunction pageCase", caseStart);
 assert.ok(caseStart >= 0 && caseEnd > caseStart, "built-in classical case list must be extractable");
@@ -99,6 +99,14 @@ assert.equal(isWhole(3.5), false, "fractional inputs must not be silently trunca
 assert.equal(isWhole(0), false, "ordinary number inputs must be positive");
 assert.equal(isWhole(0, true), true, "a one-character side may have zero strokes");
 assert.equal(isWhole(-1, true), false, "stroke counts cannot be negative");
+assert.equal(yearBranch(2024), 5, "2024 is 辰 year");
+assert.equal(yearBranch(2025), 6, "2025 is 巳 year");
+assert.equal(yearBranch(2026), 7, "2026 is 午 year");
+assert.equal(hourNum(0), 1, "midnight belongs to 子 hour");
+assert.equal(hourNum(1), 2, "01:00 belongs to 丑 hour");
+assert.equal(hourNum(3), 3, "03:00 belongs to 寅 hour");
+assert.equal(hourNum(22), 12, "22:00 belongs to 亥 hour");
+assert.equal(hourNum(23), 1, "23:00 returns to 子 hour");
 assert.ok(html.includes("填写第三个数前，请先填写第二个数"), "three-number method must reject a missing second number");
 assert.deepEqual(Array.from(splitWordValues([1, 4, 3, 3, 1, 1])), [8, 5], "classic 今日動靜如何 example splits into 8 and 5");
 assert.equal(wordMoveSum(...splitWordValues([1, 4, 3, 3, 1, 1])) % 6, 1, "classic six-character example moves the first line");
