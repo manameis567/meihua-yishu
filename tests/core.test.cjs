@@ -31,6 +31,14 @@ const expectedCases = {
   "鸡悲鸣占": ["小畜", "睽", "乾", 1, 5]
 };
 assert.equal(cases.length, Object.keys(expectedCases).length, "all registered classical cases must be covered");
+const oldManCase = cases.find(item => item[0] === "老人有忧色占");
+assert.ok(oldManCase[6].includes("谨慎出入"), "the old-man case must preserve the original warning");
+assert.ok(oldManCase[6].includes("巽木为体"), "the old-man case must preserve the correct body/use assignment");
+const youthCase = cases.find(item => item[0] === "少年有喜色占");
+assert.ok(youthCase[6].includes("震木生体、坎水克体"), "the youth case must disclose mixed mutual relations");
+assert.ok(!youthCase[7].includes("用生体为喜"), "the youth case must not claim use generates body");
+const cowCase = cases.find(item => item[0] === "牛哀鸣占");
+assert.ok(cowCase[6].includes("变卦见巽木克体"), "the cow case must distinguish the changed trigram from the mutual trigram");
 for (const item of cases) {
   const [benName, huName, bianName, body, use] = expectedCases[item[0]] || [];
   assert.ok(benName, "missing expected result for case " + item[0]);
