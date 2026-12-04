@@ -82,6 +82,10 @@ for (let upper = 1; upper <= 8; upper++) {
     for (let movingLine = 1; movingLine <= 6; movingLine++) {
       const result = analyze(cast(upper, lower, movingLine, {}));
       assert.ok(result.ben && result.hu && result.bian && result.cuo && result.zong);
+      const changed = bitsOf(result.ben).split("");
+      changed[movingLine - 1] = changed[movingLine - 1] === "1" ? "0" : "1";
+      const expectedChanged = H.find(h => bitsOf(h) === changed.join(""));
+      assert.equal(result.bian.name, expectedChanged.name, "moving-line transformation for " + upper + "/" + lower + "/" + movingLine);
       const mutualSource = result.ben.n === 1 || result.ben.n === 2 ? bitsOf(result.bian) : bitsOf(result.ben);
       const expectedMutualBits = mutualSource.slice(1, 4) + mutualSource.slice(2, 5);
       const expectedMutual = H.find(h => bitsOf(h) === expectedMutualBits);
