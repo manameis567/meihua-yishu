@@ -4,12 +4,12 @@ const vm = require("node:vm");
 const assert = require("node:assert/strict");
 
 const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
-const scripts = [...html.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/g)].map(m => m[1]);
+const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].map(m => m[1]);
 assert.equal(scripts.length, 2, "expected the CDN tag and one application script");
 const core = scripts[1].split("// ---------- 状态与存储 ----------")[0];
 const context = { console };
 vm.createContext(context);
-vm.runInContext(core + "\\nglobalThis.__core = { H, T, cast, analyze, yaoName, REL };", context);
+vm.runInContext(core + "\nglobalThis.__core = { H, T, cast, analyze, yaoName, REL };", context);
 const { H, cast, analyze, yaoName, REL } = context.__core;
 
 assert.equal(H.length, 64, "all 64 hexagrams must be present");
