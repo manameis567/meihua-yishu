@@ -42,7 +42,12 @@ details summary{cursor:pointer;font-weight:600}
 <header><h1>梅花易数</h1><p class="mute">起卦 · 解卦 · 研习　｜　不动不占，无事不占，一事不再占</p></header>
 <nav id="nav"></nav>
 <main id="main" style="display:flex;flex-direction:column;gap:16px"></main>
-<p class="mute">占断依传统术数整理，仅供学习与参考。健康、法律、投资等大事请以专业意见为准。</p>
+<p class="mute">占断依传统术数整理，仅供学习与参考。健康、法律、投资等大事请以专业意见为准。 · <button type="button" data-analytics-settings style="border:0;background:none;padding:0;text-decoration:underline">隐私与统计设置</button></p>
+<section id="analytics-consent" class="box" hidden aria-label="匿名使用统计设置">
+ <h2>帮助我们改进网站</h2>
+ <p class="mute">是否允许我们收集匿名页面访问和功能使用统计？不会记录你输入的问题、占卦内容、出生日期或 AI 对话；不会录制操作过程。你可以随时更改选择。</p>
+ <div class="row"><button type="button" data-analytics-choice="accept" class="go">同意匿名统计</button><button type="button" data-analytics-choice="reject">暂不统计</button></div>
+</section>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/cnchar@3.2.6/cnchar.min.js"></script>
 <script>
@@ -280,7 +285,7 @@ function doCast(){
   c=cast(a,b,s,meta([`上卦 ${a}→${mod(a,8)}，下卦 ${b}→${mod(b,8)}`,`动爻：${a}+${b}=${s}→${mod(s,6)}`]));c.word=$('#txt').value}
  else if(m==='thing'){const a=v('obj'),b=v('dir'),s=a+b+hv;c=cast(a,b,s,meta([`上卦（物）${T[a].n}${a}，下卦（方位）${T[b].n}${b}`,`动爻：${a}+${b}+时${hv}=${s}→${mod(s,6)}`]))}
  else c=cast(v('mu'),v('ml'),v('mm'),meta(['手动指定上下卦与动爻']));
- c.q=S.q.trim();c.matter=S.matter;c.id='r'+c.t;S.res=c;S.chat=[];busy?.abort();go('gua');
+ c.q=S.q.trim();c.matter=S.matter;c.id='r'+c.t;S.res=c;S.chat=[];busy?.abort();go('gua');analyticsTrack('cast_completed');
 }
 
 // ---------- 页面 ----------
@@ -360,7 +365,7 @@ async function runAI(){
  if(!sample||busy&&!busy.signal.aborted)return;
  const extra=$('#ask').value.trim(),first=!S.chat.length;
  if(!first&&!extra){$('#aimsg').textContent='请先写下要追问的内容。';return}
- const chat=S.chat,msg={role:'user',content:first?context()+(extra?'\n补充：'+extra:''):extra};
+ const chat=S.chat,msg={role:'user',content:first?context()+(extra?'\n补充：'+extra:''):extra};analyticsTrack('ai_analysis_requested');
  const ans={role:'assistant',content:'思考中……'};chat.push(msg,ans);$('#ask').value='';
  const paint=()=>{const e=$('#chat');if(e&&S.chat===chat)e.innerHTML=chatHTML()};paint();
  const ctl=busy=new AbortController();$('#aimsg').textContent='正在解卦，可能要等一分钟左右。';
@@ -400,9 +405,40 @@ function pageLog(){const R=S.records;return `<p class="mute">记录占事和后�
  ${x.ai?`<details><summary>当时的 AI 解卦</summary><p class="ai">${esc(x.ai)}</p></details>`:''}<label>应验笔记<textarea id="note-${esc(x.id)}" maxlength="1000">${esc(x.note)}</textarea></label><div class="row"><button data-rec="${esc(x.id)}">打开排盘</button><button data-note="${esc(x.id)}">保存笔记</button><button data-del="${esc(x.id)}">删除</button></div></section>`}).join(''):'<section class="box"><p>还没有记录。起卦后在结果页底部点“保存到记录”。</p></section>')}
 
 const TABS={cast:'起卦',gua:'解卦',learn:'研习',case:'占例',log:'记录'};
+// PostHog 仅在用户明确同意后加载；不采集占卦内容、输入问题或 AI 对话。
+const ANALYTICS_CONSENT_KEY='meihua-analytics-consent';
+let posthogReady=false;
+function analyticsChoice(){try{return localStorage.getItem(ANALYTICS_CONSENT_KEY)||''}catch(e){return ''}}
+function analyticsTrack(name){if(posthogReady&&window.posthog&&typeof window.posthog.capture==='function')window.posthog.capture(name)}
+async function enableAnalytics(){
+ if(posthogReady)return;
+ try{
+  const response=await fetch('/.netlify/functions/posthog-config');
+  if(!response.ok)return;
+  const config=await response.json();
+  if(!config.token||config.host!=='https://eu.i.posthog.com')return;
+  !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split('.');2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement('script')).type='text/javascript',p.crossOrigin='anonymous',p.async=!0,p.src=s.api_host.replace('.i.posthog.com','-assets.i.posthog.com')+'/static/array.js',(r=t.getElementsByTagName('script')[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a='posthog',u.people=u.people||[],u.toString=function(t){var e='posthog';return'posthog'!==a&&(e+='.'+a),t||(e+=' (stub)'),e},u.people.toString=function(){return u.toString(1)+'.people (stub)'},o='init capture register register_once unregister unregister_forget set_config reset opt_in_capturing opt_out_capturing has_opted_out_capturing has_opted_in_capturing clear_opt_in_out_capturing debug get_distinct_id get_session_id get_session_replay_url alias group identify setPersonProperties setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags startSessionRecording stopSessionRecording sessionRecordingStarted captureException loadToolbar get_property getSessionProperty get_session_id getSessionRecordingProperties'.split(' '),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+  window.posthog.init(config.token,{api_host:config.host,defaults:'2025-05-24',autocapture:false,capture_pageview:false,capture_pageleave:false,disable_session_recording:true,persistence:'memory',person_profiles:'never'});
+  posthogReady=true;analyticsTrack('$pageview');
+ }catch(e){/* Analytics must never break the core app. */}
+}
+function showAnalyticsConsent(){const panel=document.getElementById('analytics-consent');if(panel)panel.hidden=false}
+function setAnalyticsChoice(choice){
+ try{localStorage.setItem(ANALYTICS_CONSENT_KEY,choice)}catch(e){}
+ const panel=document.getElementById('analytics-consent');if(panel)panel.hidden=true;
+ if(choice==='accept')enableAnalytics();
+ else if(posthogReady&&window.posthog&&window.posthog.opt_out_capturing)window.posthog.opt_out_capturing();
+}
+document.addEventListener('click',e=>{
+ const choice=e.target.closest('[data-analytics-choice]');
+ if(choice){setAnalyticsChoice(choice.dataset.analyticsChoice);return}
+ if(e.target.closest('[data-analytics-settings]'))showAnalyticsConsent();
+});
+if(analyticsChoice()==='accept')enableAnalytics();else if(!analyticsChoice())showAnalyticsConsent();
+
 function render(){$('#nav').innerHTML=Object.entries(TABS).map(([k,t])=>`<button data-go="${k}" aria-pressed="${S.tab===k}">${t}</button>`).join('');
  $('#main').innerHTML={cast:pageCast,gua:pageGua,learn:pageLearn,case:pageCase,log:pageLog}[S.tab]()}
-function go(t){S.tab=t;try{history.replaceState(null,'','#'+t)}catch(e){}render();window.scrollTo(0,0)}
+function go(t){S.tab=t;try{history.replaceState(null,'','#'+t)}catch(e){}render();analyticsTrack('$pageview');window.scrollTo(0,0)}
 function openCase(c){S.res=c;S.chat=[];busy?.abort();go('gua')}
 
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
