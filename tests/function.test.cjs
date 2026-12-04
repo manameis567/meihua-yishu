@@ -1,0 +1,65 @@
+const assert = require("node:assert/strict");
+
+(async () => {
+  const { default: handler } = await import("../netlify/functions/chat.mjs");
+  const saved = {
+    AI_API_KEY: process.env.AI_API_KEY,
+    AI_MODEL: process.env.AI_MODEL,
+    AI_API_URL: process.env.AI_API_URL
+  };
+  const originalFetch = global.fetch;
+  const req = (body, headers = {}, method = "POST") => new Request("https://example.net/.netlify/functions/chat", {
+    method,
+    headers: { host: "example.net", origin: "https://example.net", ...headers },
+    body: method === "GET" ? undefined : JSON.stringify(body)
+  });
+
+  try {
+    delete process.env.AI_API_KEY;
+    delete process.env.AI_MODEL;
+    let response = await handler(req({ messages: [{ role: "user", content: "hello" }] }));
+    assert.equal(response.status, 503, "missing server credentials should fail closed");
+
+    response = await handler(req({}, {}, "GET"));
+    assert.equal(response.status, 405, "only POST is allowed");
+
+    process.env.AI_API_KEY = "test-secret";
+    process.env.AI_MODEL = "test-model";
+    process.env.AI_API_URL = "https://provider.example/v1/chat/completions";
+
+    response = await handler(req({ messages: [{ role: "system", content: "not allowed" }] }));
+    assert.equal(response.status, 400, "unsupported roles must be rejected");
+
+    response = await handler(req({ messages: [{ role: "user", content: "hello" }] }, { origin: "https://attacker.example" }));
+    assert.equal(response.status, 403, "cross-origin requests must be rejected");
+
+    let upstreamRequest;
+    global.fetch = async (url, options) => {
+      upstreamRequest = { url: String(url), options, body: JSON.parse(options.body) };
+      return new Response(JSON.stringify({ choices: [{ message: { content: "测试回答" } }] }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" }
+      });
+    };
+    response = await handler(req({ tier: "complex", messages: [{ role: "user", content: "请解卦" }] }));
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), { text: "测试回答" });
+    assert.equal(upstreamRequest.options.headers.Authorization, "Bearer test-secret");
+    assert.equal(upstreamRequest.body.model, "test-model");
+    assert.equal(upstreamRequest.body.max_tokens, 9000);
+
+    process.env.AI_API_URL = "http://insecure.example/api";
+    response = await handler(req({ messages: [{ role: "user", content: "hello" }] }));
+    assert.equal(response.status, 500, "non-HTTPS upstream URLs must be rejected");
+    console.log("PASS: AI function method, config, payload, origin, HTTPS and upstream proxy tests.");
+  } finally {
+    global.fetch = originalFetch;
+    for (const [key, value] of Object.entries(saved)) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  }
+})().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});
