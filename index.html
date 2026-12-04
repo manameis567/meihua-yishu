@@ -176,6 +176,7 @@ const hourNum=h=>Math.floor((h+1)/2)%12+1;
 
 function cast(up,lo,mv,meta){return{up:mod(up,8),lo:mod(lo,8),mv:mod(mv,6),...meta}}
 function numMoveSum(first,second,hour,addHour){return first+(second||hour)+(second&&addHour?hour:0)}
+function wordMoveSum(upper,lower){return upper+lower}
 
 function analyze(c){
  const ben=find(c.up,c.lo),b=bitsOf(ben),i=c.mv-1;
@@ -244,8 +245,7 @@ function form(){
  <label class="row" style="flex-direction:row"><input type="checkbox" id="addh" checked> 两数起卦时，动爻加时辰数</label>
  <ul class="mute"><li>一个数（物数、声音）：数为上卦，时辰为下卦，两者之和取动爻。</li><li>两个数：前为上卦，后为下卦，和（加时）取动爻。丈尺、尺寸同理：丈数在上，尺数在下。</li><li>三个数（后人常用）：依次为上卦、下卦、动爻，不再加时。</li></ul>`;
  if(m==='word')return `<label>写下一个字、词或一句话<input id="txt" maxlength="40" placeholder="如：西林、今日动静如何"></label><div id="strokes"></div><div class="row">${hourSel}</div>
- <label class="row" style="flex-direction:row"><input type="checkbox" id="addh"> 动爻加时辰数</label>
- <p class="mute">一字：左半笔画为上，右半为下。二、三字：按笔画（前半为上，后半为下，前少后多）。四至十字：按声调数（平1、上2、去3、入4）。十一字以上：按字数分。</p>`;
+ <p class="mute">一字：按字形左右分笔画取上下卦，以全字笔画数取动爻。二、三字：按笔画分组（前半为上，后半为下）。四至十字：按声调数（平1、上2、去3、入4）分组。十一字以上：按字数分组。字占动爻取上下卦数之和，不另加时辰。</p>`;
  if(m==='thing')return `<div class="row"><label>看到的人或物（作上卦）<select id="obj">${opts(T.slice(1).map((t,i)=>[i+1,`${t.n}：${t.ren}｜${t.wu}`]),1)}</select></label></div>
  <div class="row"><label>它在你的哪个方位／从哪来（作下卦）<select id="dir">${opts(T.slice(1).map((t,i)=>[i+1,`${t.dir}（${t.n}）`]),1)}</select></label>${hourSel}</div>
  <p class="mute">物为上卦，方位为下卦，两卦数加时辰数 ÷6 得动爻。</p>`;
@@ -270,10 +270,10 @@ function doCast(){
   if(b&&k)c=cast(a,b,k,meta([`上卦 ${a}→${mod(a,8)}，下卦 ${b}→${mod(b,8)}，动爻 ${k}→${mod(k,6)}`]));
   else if(b){const s=numMoveSum(a,b,hv,!!add);c=cast(a,b,s,meta([`上卦 ${a}→${mod(a,8)}，下卦 ${b}→${mod(b,8)}`,`动爻：${a}+${b}${add?'+时'+add:''}=${s}→${mod(s,6)}`]))}
   else{const s=numMoveSum(a,0,hv,false);c=cast(a,hv,s,meta([`上卦 ${a}→${mod(a,8)}，下卦为时辰 ${hv}→${mod(hv,8)}`,`动爻：${a}+${hv}=${s}→${mod(s,6)}`]))}}
- else if(m==='word'){const cs=[...$('#txt').value].filter(x=>/\p{Script=Han}/u.test(x)),n=cs.length,add=$('#addh').checked?hv:0;if(!n)return fail('请先写下汉字。');
+ else if(m==='word'){const cs=[...$('#txt').value].filter(x=>/\p{Script=Han}/u.test(x)),n=cs.length;if(!n)return fail('请先写下汉字。');
   let a,b;if(n===1){a=v('sl');b=v('sr')}else if(n<=10){const vals=cs.map((_,i)=>v('c'+i));if(vals.some(x=>x<1))return fail('每个字下面的数字都要填。');const h=Math.floor(n/2),sum=x=>x.reduce((p,q)=>p+q,0);a=sum(vals.slice(0,h));b=sum(vals.slice(h))}else{a=Math.floor(n/2);b=n-a}
-  if(!(a>0&&b>0))return fail('请填写上下两部分的笔画数。');const s=a+b+add;
-  c=cast(a,b,s,meta([`上卦 ${a}→${mod(a,8)}，下卦 ${b}→${mod(b,8)}`,`动爻：${a}+${b}${add?'+时'+add:''}=${s}→${mod(s,6)}`]));c.word=$('#txt').value}
+  if(!(a>0&&b>0))return fail('请填写上下两部分的笔画数。');const s=wordMoveSum(a,b);
+  c=cast(a,b,s,meta([`上卦 ${a}→${mod(a,8)}，下卦 ${b}→${mod(b,8)}`,`动爻：${a}+${b}=${s}→${mod(s,6)}`]));c.word=$('#txt').value}
  else if(m==='thing'){const a=v('obj'),b=v('dir'),s=a+b+hv;c=cast(a,b,s,meta([`上卦（物）${T[a].n}${a}，下卦（方位）${T[b].n}${b}`,`动爻：${a}+${b}+时${hv}=${s}→${mod(s,6)}`]))}
  else c=cast(v('mu'),v('ml'),v('mm'),meta(['手动指定上下卦与动爻']));
  c.q=S.q.trim();c.matter=S.matter;c.id='r'+c.t;S.res=c;S.chat=[];busy?.abort();go('gua');
