@@ -89,6 +89,9 @@ assert.equal(validWordParts(2, 0, 3), false, "multi-character groups must both c
 assert.deepEqual(Array.from(splitWordValues([1, 4, 3, 3, 1, 1])), [8, 5], "classic 今日動靜如何 example splits into 8 and 5");
 assert.equal(wordMoveSum(...splitWordValues([1, 4, 3, 3, 1, 1])) % 6, 1, "classic six-character example moves the first line");
 assert.deepEqual(Array.from(splitWordValues(Array(11).fill(1))), [5, 6], "eleven-character method splits by count, not tones");
+assert.deepEqual(Array.from(splitWordValues([7, 8])), [7, 8], "西林寺 source example preserves its recorded stroke counts");
+assert.equal(wordMoveSum(7, 8) % 6, 3, "西林寺 source example preserves third-line movement");
+assert.ok(html.includes("现代规范笔画为六画"), "the 西林寺 stroke-count discrepancy must be disclosed");
 
 const guanmei = analyze(cast(2, 3, 1, {}));
 assert.equal(guanmei.ben.name, "革");
