@@ -129,7 +129,7 @@ const find=(u,l)=>H.find(h=>h.up===u&&h.lo===l);
 const bitsOf=h=>T[h.lo].b+T[h.up].b;
 const fromBits=b=>find(byBits(b.slice(3)),byBits(b.slice(0,3)));
 const full=h=>h.up===h.lo?`${h.name}为${T[h.up].x}`:`${T[h.up].x}${T[h.lo].x}${h.name}`;
-const yaoName=(h,i)=>{const y=bitsOf(h)[i]==='1'?'九':'六';return i===0?'初'+y:i===5?'上'+y:y+'二三四五'[i-1]};
+const yaoName=(h,i)=>{if(i>=6)return h.n===1?'用九':'用六';const y=bitsOf(h)[i]==='1'?'九':'六';return i===0?'初'+y:i===5?'上'+y:y+'二三四五'[i-1]};
 const flip=c=>c==='1'?'0':'1';
 const BR='子丑寅卯辰巳午未申酉戌亥';
 const mod=(n,m)=>((n-1)%m+m)%m+1;
@@ -312,7 +312,7 @@ function pageGua(){
  <details><summary>起卦算法</summary><ul>${c.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></details></section>
  <section class="box"><h2>体用分析</h2><p>动爻在${c.mv<=3?'下':'上'}卦，故<b>体卦为${t.n}（${A.tel}）</b>代表自己，<b>用卦为${y.n}（${y.el}）</b>代表所问之事。</p>
  <div class="scroll"><table><tr><th>观察位置</th><th>卦象</th><th>与体卦的五行关系</th><th>关系说明</th></tr>
- ${[['用卦（当前所问）',r.yong,'用',y],['下互（过程）',r.hu1,'下互',T[hu.lo]],['上互（过程）',r.hu2,'上互',T[hu.up]],['变卦（变化趋向）',r.bian,'变卦',T[A.bg]]].map(([a,k,w,g])=>`<tr><td>${a}</td><td>${g.n}（${g.el}）</td><td>${relName(k,w)}</td><td>${REL[k][1]}</td></tr>`).join('')}</table></div>
+ ${[['用卦（当前所问）',r.yong,'用',y],['下互（过程）',r.hu1,'下互',T[hu.lo]],['上互（过程）',r.hu2,'上互',T[hu.up]],['变卦（变化趋向）',r.bian,'变卦',T[A.bg]]].map(([a,k,w,g])=>`<tr><td>${a}</td><td>${g.n}（${g.el}）</td><td>${relName(k,w)}</td><td>${REL[k]?.[1]||'关系说明待补充。'}</td></tr>`).join('')}</table></div>
  <p class="mute">应期不由单一五行关系自动推出；需结合动爻、卦气、占时及具体问题另行分析。</p></section>
  <section class="box" id="aibox"><h2>AI 解卦</h2><label>补充背景或追问<textarea id="ask" maxlength="500" placeholder="可留空，直接点“请 AI 解卦”"></textarea></label>
  <div class="row">${sample?`<button class="go" data-act="ai">${S.chat.length?'继续追问':'请 AI 解卦'}</button><button data-act="stop">停止</button>`:''}<button data-act="copy">复制解卦提示词</button><span id="aimsg" class="mute" role="status">${sample?'':OWN?'先在下面填好密钥，或复制提示词到任意 AI 使用。':'这里暂时用不了内置 AI，可复制提示词到任意 AI 使用。'}</span></div>
@@ -333,7 +333,7 @@ function context(){const c=S.res,A=analyze(c),{ben,hu,bian}=A;
 起卦：${c.method}；${c.steps.join('；')}
 本卦 ${full(ben)}（卦辞：${ben.ci}），动爻 ${yaoName(ben,c.mv-1)}：${ben.yao[c.mv-1]}
 互卦 ${full(hu)}；变卦 ${full(bian)}（卦辞：${bian.ci}）
-体卦 ${T[A.ti].n}${A.tel}，用卦 ${T[A.yong].n}${T[A.yong].el}，${REL[A.r.yong][0]}；变卦对体：${relName(A.r.bian,'变卦')}。关系说明：${REL[A.r.yong][1]} `}
+体卦 ${T[A.ti].n}${A.tel}，用卦 ${T[A.yong].n}${T[A.yong].el}，${REL[A.r.yong][0]}；变卦对体：${relName(A.r.bian,'变卦')}。关系说明：${REL[A.r.yong]?.[1]||'关系说明待补充。'} `}
 async function runAI(){
  if(!sample||busy&&!busy.signal.aborted)return;
  const extra=$('#ask').value.trim(),first=!S.chat.length;
