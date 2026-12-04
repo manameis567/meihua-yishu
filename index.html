@@ -370,7 +370,7 @@ function detail(){const h=H[S.sel-1];return `<div class="row">${draw(h)}<div><h2
  <p><b>卦辞：</b>${h.ci}</p><p><b>大象：</b>${h.xiang}</p>${topics(h)}<h3>爻辞（自下而上）</h3><table>${h.yao.map((y,i)=>`<tr><th>${i<6?yaoName(h,i):h.n===1?'用九':'用六'}</th><td>${y}</td></tr>`).join('')}</table>${scene(h)}
  <div class="row"><button data-sel="${h.n>1?h.n-1:64}" data-scroll>上一卦</button><button data-sel="${h.n<64?h.n+1:1}" data-scroll>下一卦</button></div>`}
 function pageIntro(){return `<section class="box"><h2>新手入门</h2>
- <details open><summary>五步看懂一卦</summary><ol><li>起卦：得上卦、下卦、动爻。</li><li>排三卦：本卦看起因，互卦（二三四爻、三四五爻）看过程，动爻阴阳翻转得变卦看结果。</li><li>分体用：有动爻的经卦是用（事），另一个是体（我）。</li><li>看体用：记录用生体、比和、体克用、体生用、用克体等关系，先说明其象意，不将某一种关系直接等同最终吉凶。</li><li>参爻辞与外应：读动爻爻辞，结合当时所见所闻。</li></ol></details>
+ <details open><summary>五步看懂一卦</summary><ol><li>起卦：得上卦、下卦、动爻。</li><li>排三卦：本卦看起因，互卦（二三四爻、三四五爻）看过程，动爻阴阳翻转得变卦看结果；纯乾、纯坤按卷一“乾坤无互，互其变卦”处理。</li><li>分体用：有动爻的经卦是用（事），另一个是体（我）。</li><li>看体用：记录用生体、比和、体克用、体生用、用克体等关系，先说明其象意，不将某一种关系直接等同最终吉凶。</li><li>参爻辞与外应：读动爻爻辞，结合当时所见所闻。</li></ol></details>
  <details><summary>八卦万物类象</summary><div class="scroll"><table><tr><th>数·卦</th><th>象</th><th>五行·方位</th><th>人物</th><th>动物器物</th></tr>${T.slice(1).map((t,i)=>`<tr><th>${i+1} ${t.s}${t.n}</th><td>${t.x}·${t.xing}</td><td>${t.el}·${t.dir}</td><td>${t.ren}</td><td>${t.wu}</td></tr>`).join('')}</table></div><p class="mute">口诀：乾三连，坤六断，震仰盂，艮覆碗，离中虚，坎中满，兑上缺，巽下断。</p></details>
  <details><summary>五行生克与卦气旺衰</summary><p>相生：金生水，水生木，木生火，火生土，土生金。<br>相克：金克木，木克土，土克水，水克火，火克金。<br>震巽木旺于春；离火旺于夏；乾兑金旺于秋；坎水旺于冬；坤艮土旺于辰戌丑未月。</p></details>
  <details><summary>时辰与地支数</summary><p>子1(23–1时) 丑2(1–3) 寅3(3–5) 卯4(5–7) 辰5(7–9) 巳6(9–11) 午7(11–13) 未8(13–15) 申9(15–17) 酉10(17–19) 戌11(19–21) 亥12(21–23)</p></details></section>`}
