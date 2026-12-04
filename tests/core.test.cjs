@@ -12,8 +12,8 @@ for (const [index, source] of scripts.entries()) {
 const core = scripts[1].split("// ---------- 状态与存储 ----------")[0];
 const context = { console };
 vm.createContext(context);
-vm.runInContext(core + "\nglobalThis.__core = { H, T, cast, analyze, yaoName, REL, bitsOf, numMoveSum, wordMoveSum, validWordParts };", context);
-const { H, cast, analyze, yaoName, REL, bitsOf, numMoveSum, wordMoveSum, validWordParts } = context.__core;
+vm.runInContext(core + "\nglobalThis.__core = { H, T, cast, analyze, yaoName, REL, bitsOf, numMoveSum, wordMoveSum, validWordParts, splitWordValues };", context);
+const { H, cast, analyze, yaoName, REL, bitsOf, numMoveSum, wordMoveSum, validWordParts, splitWordValues } = context.__core;
 
 assert.equal(H.length, 64, "all 64 hexagrams must be present");
 assert.equal(new Set(H.map(h => h.up + "," + h.lo)).size, 64, "hexagram trigram pairs must be unique");
@@ -56,6 +56,9 @@ assert.equal(wordMoveSum(7, 5, 9), 12, "character divination moving line uses on
 assert.equal(validWordParts(1, 0, 1), true, "a one-character word may have no stroke on one side");
 assert.equal(validWordParts(1, 0, 0), false, "a one-character word must contain at least one stroke");
 assert.equal(validWordParts(2, 0, 3), false, "multi-character groups must both contain values");
+assert.deepEqual(Array.from(splitWordValues([1, 4, 3, 3, 1, 1])), [8, 5], "classic 今日動靜如何 example splits into 8 and 5");
+assert.equal(wordMoveSum(...splitWordValues([1, 4, 3, 3, 1, 1])) % 6, 1, "classic six-character example moves the first line");
+assert.deepEqual(Array.from(splitWordValues(Array(11).fill(1))), [5, 6], "eleven-character method splits by count, not tones");
 
 const guanmei = analyze(cast(2, 3, 1, {}));
 assert.equal(guanmei.ben.name, "革");
