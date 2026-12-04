@@ -254,7 +254,7 @@ function form(){
  <label class="row" style="flex-direction:row"><input type="checkbox" id="addh" checked> 两数起卦时，动爻加时辰数</label>
  <ul class="mute"><li>一个数（物数、声音）：数为上卦，时辰为下卦，两者之和取动爻。</li><li>两个数：前为上卦，后为下卦；是否加时辰依占例。丈尺占：丈数在上、尺数在下，合计取动爻，不加时；尺寸占：尺数在上、寸数在下，合计加时辰取动爻。</li><li>三个数（后人常用）：依次为上卦、下卦、动爻，不再加时。</li></ul>`;
  if(m==='word')return `<label>写下一个字、词或一句话<input id="txt" maxlength="40" placeholder="如：西林、今日动静如何"></label><div id="strokes"></div><div class="row">${hourSel}</div>
- <p class="mute">一字：按字形左右分笔画取上下卦，以全字笔画数取动爻。二、三字：按笔画分组（前半为上，后半为下）。四至十字：按声调数（平1、上2、去3、入4）分组。十一字以上：按字数分组。字占动爻取上下卦数之和，不另加时辰。</p>`;
+ <p class="mute">一字：按字形左右分笔画取上下卦，以全字笔画数取动爻。二、三字：按笔画分组（前半为上，后半为下）。四至十字：按平1、上2、去3、入4分组（自动声调仅按普通话近似折算）。十一字以上：按字数分组。字占动爻取上下卦数之和，不另加时辰。</p>`;
  if(m==='thing')return `<div class="row"><label>看到的人或物（作上卦）<select id="obj">${opts(T.slice(1).map((t,i)=>[i+1,`${t.n}：${t.ren}｜${t.wu}`]),1)}</select></label></div>
  <div class="row"><label>它在你的哪个方位／从哪来（作下卦）<select id="dir">${opts(T.slice(1).map((t,i)=>[i+1,`${t.dir}（${t.n}）`]),1)}</select></label>${hourSel}</div>
  <p class="mute">物为上卦，方位为下卦，两卦数加时辰数 ÷6 得动爻。</p>`;
@@ -265,8 +265,8 @@ const strokeOf=c=>{try{return cnchar.stroke(c)||''}catch(e){return ''}};
 function wordFields(){
  const cs=[...($('#txt')?.value||'')].filter(c=>/\p{Script=Han}/u.test(c)),n=cs.length,box=$('#strokes');if(!box)return;
  if(!n){box.innerHTML='';return}
- if(n===1)box.innerHTML=`<div class="row">${num('sl','左（上）半笔画')}${num('sr','右（下）半笔画')}</div><p class="mute">“${esc(cs[0])}”共 ${strokeOf(cs[0])||'？'} 画，请按实际字形左右拆分后填入；古书异体与现代规范笔画可能不同，须人工核对。</p>`;
- else if(n<=10){const tone=n>=4;box.innerHTML=`<div class="row">${cs.map((c,i)=>num('c'+i,`${esc(c)} ${tone?'声调数':'笔画'}`,tone?toneOf(c):strokeOf(c))).join('')}</div><p class="mute">已自动填入${tone?'普通话默认读音声调（轻声按1；多音字请核对实际读音；古入声字请改为4）':'简体规范笔画（古书异体、特定字形可能不同，可自行修改）'}。空白处请手填。${!tone?'例如卷一“西林寺”占例原文记“西”七画，现代规范“西”为六画；复现原例应按原文手动改为七。':''}</p>`}
+ if(n===1)box.innerHTML=`<div class="row">${num('sl','左（上）半笔画')}${num('sr','右（下）半笔画')}</div><p class="mute">“${esc(cs[0])}”共 ${strokeOf(cs[0])||'？'} 画，请按实际字形左右拆分后填入；古书异体与现代规范笔画可能不同，须人工核对；草书字形不清时不宜用此法。</p>`;
+ else if(n<=10){const tone=n>=4;box.innerHTML=`<div class="row">${cs.map((c,i)=>num('c'+i,`${esc(c)} ${tone?'声调数':'笔画'}`,tone?toneOf(c):strokeOf(c))).join('')}</div><p class="mute">已自动填入${tone?'普通话四声近似数值（阴平、阳平均按1；上声2；去声3；古入声字请手动改4，多音字请核对读音）':'简体规范笔画（古书异体、特定字形可能不同，可自行修改）'}。空白处请手填。${!tone?'例如卷一“西林寺”占例原文记“西”七画，现代规范“西”为六画；复现原例应按原文手动改为七。':''}</p>`}
  else box.innerHTML=`<p class="mute">共 ${n} 字，按字数起卦。</p>`;
 }
 function doCast(){
