@@ -1,0 +1,411 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}[hidden]{display:none!important}</style>
+<title>梅花易数 · 起卦与研习</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700&display=swap">
+<style>
+/* 布局: 单栏阅读宽度, 顶部五个页签; 卦象用墨色爻条, 动爻用梅红 */
+:root{--bg:#eef1f0;--card:#fbfcfb;--fg:#1d2430;--mute:#5d6775;--line:#d3d9d8;--plum:#a02a50;--pine:#2f6b57;--bad:#8a3b12;--serif:"Noto Serif SC","Songti SC",SimSun,serif;--sans:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#13171d;--card:#1b212a;--fg:#e4e8ee;--mute:#99a3b1;--line:#303846;--plum:#e4718f;--pine:#7cc2a6;--bad:#e0a170;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#13171d;--card:#1b212a;--fg:#e4e8ee;--mute:#99a3b1;--line:#303846;--plum:#e4718f;--pine:#7cc2a6;--bad:#e0a170;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:15px/1.75 var(--sans)}
+.wrap{max-width:820px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px;display:flex;flex-direction:column;gap:16px}
+h1,h2,h3,.serif{font-family:var(--serif);margin:0;text-wrap:balance}
+h1{font-size:28px;letter-spacing:.12em}h2{font-size:20px}h3{font-size:16px}
+p{margin:0}.mute{color:var(--mute);font-size:13px}.plum{color:var(--plum)}
+nav,.chips,.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+nav{border-bottom:1px solid var(--line);padding-bottom:10px}
+button,select,input,textarea{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:6px 12px;max-width:100%;box-sizing:border-box}
+button{cursor:pointer}button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+button.go{background:var(--plum);border-color:var(--plum);color:var(--card);font-weight:600;padding:8px 22px}
+:focus-visible{outline:2px solid var(--plum);outline-offset:2px}
+textarea{width:100%;min-height:70px}input[type=number]{width:6.5em}
+label{display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--mute);min-width:0}
+label>*{color:var(--fg);font-size:15px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
+.gua{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;padding:4px}
+.yaos{display:flex;flex-direction:column-reverse;gap:6px;width:72px}
+.yao{display:flex;justify-content:space-between;height:8px}.yao i{background:var(--fg);width:100%}.yao.yin i{width:42%}.yao.mv i{background:var(--plum)}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}th{white-space:nowrap}
+.scroll{overflow-x:auto}
+.verdict{font-family:var(--serif);font-size:22px}
+.good{color:var(--pine)}.warn{color:var(--bad)}
+.grid64{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}
+.grid64 button{display:flex;flex-direction:column;align-items:center;padding:6px 2px}
+.grid64 b{font-family:var(--serif);font-size:18px}
+.pic{width:100%;height:auto;border:1px solid var(--line);border-radius:4px}
+.ai{white-space:pre-wrap;overflow-wrap:anywhere}
+ol,ul{margin:0;padding-left:1.3em}
+details summary{cursor:pointer;font-weight:600}
+</style>
+<div class="wrap">
+<header><h1>梅花易数</h1><p class="mute">起卦 · 解卦 · 研习　｜　不动不占，无事不占，一事不再占</p></header>
+<nav id="nav"></nav>
+<main id="main" style="display:flex;flex-direction:column;gap:16px"></main>
+<p class="mute">占断依传统术数整理，仅供学习与参考。健康、法律、投资等大事请以专业意见为准。</p>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/cnchar@3.2.6/cnchar.min.js"></script>
+<script>
+// 每卦: 序|名|上下卦(先天数)|卦辞|大象|爻辞(以/分隔)|大意|事业|财运|婚恋|家庭
+const RAW=`1|乾|11|元亨利贞。|天行健，君子以自强不息。|潜龙勿用。/见龙在田，利见大人。/君子终日乾乾，夕惕若，厉无咎。/或跃在渊，无咎。/飞龙在天，利见大人。/亢龙有悔。/见群龙无首，吉。|刚健进取，时机重要，盛极须防过。|格局大、可担重任；按阶段行事，未到时不强出头。|财源有力，宜走正道做长线；忌贪大冒进。|双方都强势，需有一方让步；女问婚古人多嫌过刚。|家风严正，长辈主事；少些强硬，多些商量。
+2|坤|88|元亨，利牝马之贞。君子有攸往，先迷后得主，利。西南得朋，东北丧朋。安贞吉。|地势坤，君子以厚德载物。|履霜，坚冰至。/直方大，不习无不利。/含章可贞，或从王事，无成有终。/括囊，无咎无誉。/黄裳元吉。/龙战于野，其血玄黄。/利永贞。|柔顺包容，跟随配合则吉，抢先则迷。|适合辅佐、执行、积累；跟对人比单干好。|稳中得财，靠勤积；不宜投机。|温厚和顺，宜慢慢培养；主动不必过急。|家和则兴，母性力量重要；注意小问题早处理。
+3|屯|64|元亨利贞。勿用有攸往，利建侯。|云雷屯，君子以经纶。|磐桓，利居贞，利建侯。/屯如邅如，乘马班如。匪寇婚媾。女子贞不字，十年乃字。/即鹿无虞，惟入于林中，君子几不如舍，往吝。/乘马班如，求婚媾，往吉无不利。/屯其膏，小贞吉，大贞凶。/乘马班如，泣血涟如。|万事起头难，先扎根、找帮手，勿急进。|创业初期多阻，宜组队、打基础。|资金周转紧，小做可以，大投不利。|好事多磨，需耐心；急则生变。|新家或新阶段杂事多，理顺要时间。
+4|蒙|76|亨。匪我求童蒙，童蒙求我。初筮告，再三渎，渎则不告。利贞。|山下出泉，蒙；君子以果行育德。|发蒙，利用刑人，用说桎梏，以往吝。/包蒙吉，纳妇吉，子克家。/勿用取女，见金夫，不有躬，无攸利。/困蒙，吝。/童蒙，吉。/击蒙，不利为寇，利御寇。|蒙昧待启，宜虚心请教，同一事不宜反复占问。|经验不足，先学再做，找良师。|看不清的钱别碰，防被骗。|彼此还不够了解，勿匆忙决定。|重在子女教育与耐心沟通。
+5|需|61|有孚，光亨，贞吉。利涉大川。|云上于天，需；君子以饮食宴乐。|需于郊，利用恒，无咎。/需于沙，小有言，终吉。/需于泥，致寇至。/需于血，出自穴。/需于酒食，贞吉。/入于穴，有不速之客三人来，敬之终吉。|时机未到，耐心等待，有诚信终通。|机会在路上，蓄力待时。|回款偏慢但可期，不宜催逼冒险。|缘分需等待，稳住心态则成。|衣食无忧，有事缓办为宜。
+6|讼|16|有孚，窒惕，中吉，终凶。利见大人，不利涉大川。|天与水违行，讼；君子以作事谋始。|不永所事，小有言，终吉。/不克讼，归而逋，其邑人三百户，无眚。/食旧德，贞厉，终吉。或从王事，无成。/不克讼，复即命渝，安贞吉。/讼，元吉。/或锡之鞶带，终朝三褫之。|争执纠纷，宜和解，不宜争到底。|易有口舌竞争，签约写清条款。|防财务纠纷，不宜合伙冒险。|意见相左，争输赢伤感情。|家中易有争执，各退一步。
+7|师|86|贞，丈人吉，无咎。|地中有水，师；君子以容民畜众。|师出以律，否臧凶。/在师中吉，无咎，王三锡命。/师或舆尸，凶。/师左次，无咎。/田有禽，利执言，无咎。长子帅师，弟子舆尸，贞凶。/大君有命，开国承家，小人勿用。|兴师动众，需纪律与得力领头人。|带团队、打硬仗，讲规矩则成。|竞争中求财，需周密计划。|可能有竞争者，诚意与分寸并重。|宜有主事人统一安排。
+8|比|68|吉。原筮元永贞，无咎。不宁方来，后夫凶。|地上有水，比；先王以建万国，亲诸侯。|有孚比之，无咎。有孚盈缶，终来有它吉。/比之自内，贞吉。/比之匪人。/外比之，贞吉。/显比，王用三驱，失前禽，邑人不诫，吉。/比之无首，凶。|亲近合作，择善而从，行动宜早。|得人相助，利合作结盟。|借合作得利，选对伙伴是关键。|相亲相近，多为良缘；犹豫则失。|和睦亲密，利团聚。
+9|小畜|51|亨。密云不雨，自我西郊。|风行天上，小畜；君子以懿文德。|复自道，何其咎，吉。/牵复，吉。/舆说辐，夫妻反目。/有孚，血去惕出，无咎。/有孚挛如，富以其邻。/既雨既处，尚德载，妇贞厉。月几望，君子征凶。|小有积蓄，力量尚不足，暂缓大动。|有小进展，大突破还需时日。|小财可积，大财未至。|有情意但未成熟，防口角。|小摩擦多，宜温和化解。
+10|履|12|履虎尾，不咥人，亨。|上天下泽，履；君子以辩上下，定民志。|素履往，无咎。/履道坦坦，幽人贞吉。/眇能视，跛能履，履虎尾，咥人，凶。武人为于大君。/履虎尾，愬愬终吉。/夬履，贞厉。/视履考祥，其旋元吉。|如踩虎尾，谨慎守礼则无伤。|环境有压力，守规矩、看清上下关系。|风险中求财，务必谨慎。|相处讲分寸，尊重则成。|长幼有序，言行留心。
+11|泰|81|小往大来，吉亨。|天地交，泰；后以财成天地之道，辅相天地之宜，以左右民。|拔茅茹，以其汇，征吉。/包荒，用冯河，不遐遗，朋亡，得尚于中行。/无平不陂，无往不复，艰贞无咎。勿恤其孚，于食有福。/翩翩不富以其邻，不戒以孚。/帝乙归妹，以祉元吉。/城复于隍，勿用师，自邑告命，贞吝。|天地交通，顺利通达；居安思危。|上下同心，利晋升、开展。|小投大回，财运亨通，见好知收。|两情相通，利婚嫁。|和乐兴旺。
+12|否|18|否之匪人，不利君子贞，大往小来。|天地不交，否；君子以俭德辟难，不可荣以禄。|拔茅茹，以其汇，贞吉亨。/包承，小人吉，大人否亨。/包羞。/有命无咎，畴离祉。/休否，大人吉。其亡其亡，系于苞桑。/倾否，先否后喜。|闭塞不通，宜收敛守成，后期转好。|沟通受阻，低调蓄力。|入少出多，节流为先。|隔阂较深，勉强难成。|交流不畅，耐心等转机。
+13|同人|13|同人于野，亨。利涉大川，利君子贞。|天与火，同人；君子以类族辨物。|同人于门，无咎。/同人于宗，吝。/伏戎于莽，升其高陵，三岁不兴。/乘其墉，弗克攻，吉。/同人先号咷而后笑，大师克相遇。/同人于郊，无悔。|志同道合，公开合作则亨。|利团队、合伙、社群。|合作求财有利，账目要公开。|志趣相投，可成。|一家同心，忌偏私。
+14|大有|31|元亨。|火在天上，大有；君子以遏恶扬善，顺天休命。|无交害，匪咎，艰则无咎。/大车以载，有攸往，无咎。/公用亨于天子，小人弗克。/匪其彭，无咎。/厥孚交如，威如，吉。/自天佑之，吉无不利。|丰盛富有，光明大吉，宜守谦。|事业鼎盛，受重用。|财运旺，防铺张。|条件好、有吸引力，诚信相待。|家业丰足。
+15|谦|87|亨，君子有终。|地中有山，谦；君子以裒多益寡，称物平施。|谦谦君子，用涉大川，吉。/鸣谦，贞吉。/劳谦，君子有终，吉。/无不利，撝谦。/不富以其邻，利用侵伐，无不利。/鸣谦，利用行师，征邑国。|谦虚低调，六爻多吉，善始善终。|踏实不争功，终得认可。|稳健得财，不露富。|谦和相待，感情长久。|互敬互让，平安。
+16|豫|48|利建侯行师。|雷出地奋，豫；先王以作乐崇德。|鸣豫，凶。/介于石，不终日，贞吉。/盱豫悔，迟有悔。/由豫，大有得。勿疑，朋盍簪。/贞疾，恒不死。/冥豫，成有渝，无咎。|喜悦顺动，宜早做准备，忌沉溺安逸。|人心可用，利发起行动。|有收益，防享乐花费。|相处愉快，别只图一时欢。|喜庆之象，勿懈怠。
+17|随|24|元亨利贞，无咎。|泽中有雷，随；君子以向晦入宴息。|官有渝，贞吉，出门交有功。/系小子，失丈夫。/系丈夫，失小子，随有求得，利居贞。/随有获，贞凶。有孚在道，以明，何咎。/孚于嘉，吉。/拘系之，乃从维之，王用亨于西山。|顺时随势，择正而从。|顺应变化，跟随明主。|随市场走，不固执。|随缘可成，专一为要。|和顺相随。
+18|蛊|75|元亨，利涉大川。先甲三日，后甲三日。|山下有风，蛊；君子以振民育德。|干父之蛊，有子考，无咎，厉终吉。/干母之蛊，不可贞。/干父之蛊，小有悔，无大咎。/裕父之蛊，往见吝。/干父之蛊，用誉。/不事王侯，高尚其事。|积弊已久，需整顿改革，大胆而周密。|收拾旧摊子，整改后有功。|先查漏洞、清旧账。|有旧问题待解决，回避则恶化。|家中积事宜处理，注意卫生健康。
+19|临|82|元亨利贞。至于八月有凶。|泽上有地，临；君子以教思无穷，容保民无疆。|咸临，贞吉。/咸临，吉无不利。/甘临，无攸利。既忧之，无咎。/至临，无咎。/知临，大君之宜，吉。/敦临，吉无咎。|好势渐长，亲临督导，趁时而为。|上升期，利管理与拓展。|渐入佳境，防过热后回落。|感情升温，真诚勿甜言。|长辈关怀，和乐。
+20|观|58|盥而不荐，有孚颙若。|风行地上，观；先王以省方观民设教。|童观，小人无咎，君子吝。/窥观，利女贞。/观我生，进退。/观国之光，利用宾于王。/观我生，君子无咎。/观其生，君子无咎。|先观察审视，再决定进退。|多调研学习，利考察、考试。|观望为主，不急出手。|彼此观察期，勿草率。|反省言行，做好榜样。
+21|噬嗑|34|亨。利用狱。|雷电噬嗑；先王以明罚敕法。|屦校灭趾，无咎。/噬肤灭鼻，无咎。/噬腊肉，遇毒，小吝无咎。/噬干胏，得金矢，利艰贞吉。/噬干肉，得黄金，贞厉无咎。/何校灭耳，凶。|有梗阻，须果断咬合解决。|有障碍，依法依规强力推进。|需费力才得，防官非。|中间有阻隔，说开才能合。|矛盾需明断。
+22|贲|73|亨。小利有攸往。|山下有火，贲；君子以明庶政，无敢折狱。|贲其趾，舍车而徒。/贲其须。/贲如濡如，永贞吉。/贲如皤如，白马翰如，匪寇婚媾。/贲于丘园，束帛戋戋，吝，终吉。/白贲，无咎。|文饰美化，小事可成，重实质。|利文化、设计、形象类事务。|小利，防外表光鲜内里空。|浪漫有礼，利订婚，别只看外表。|布置修饰，和美。
+23|剥|78|不利有攸往。|山附于地，剥；上以厚下安宅。|剥床以足，蔑贞凶。/剥床以辨，蔑贞凶。/剥之，无咎。/剥床以肤，凶。/贯鱼，以宫人宠，无不利。/硕果不食，君子得舆，小人剥庐。|根基受蚀，宜止不宜进，保存实力。|形势下滑，守住核心。|防破耗损失，勿投资。|感情基础动摇，需修补。|注意房屋与长辈健康。
+24|复|84|亨。出入无疾，朋来无咎。反复其道，七日来复，利有攸往。|雷在地中，复；先王以至日闭关，商旅不行，后不省方。|不远复，无祗悔，元吉。/休复，吉。/频复，厉无咎。/中行独复。/敦复，无悔。/迷复，凶，有灾眚。|一阳来复，转机初现，循序渐进。|重新开始、回归主业。|慢慢回升。|有复合之机。|离人归来，渐安。
+25|无妄|14|元亨利贞。其匪正有眚，不利有攸往。|天下雷行，物与无妄；先王以茂对时育万物。|无妄往，吉。/不耕获，不菑畬，则利有攸往。/无妄之灾，或系之牛，行人之得，邑人之灾。/可贞，无咎。/无妄之疾，勿药有喜。/无妄行，有眚，无攸利。|真诚守正，不存妄想，防意外。|踏实做事，不走捷径。|忌投机偏财。|真心则成，勿强求。|防意外小灾。
+26|大畜|71|利贞。不家食吉，利涉大川。|天在山中，大畜；君子以多识前言往行，以畜其德。|有厉，利已。/舆说輹。/良马逐，利艰贞。曰闲舆卫，利有攸往。/童牛之牿，元吉。/豮豕之牙，吉。/何天之衢，亨。|大量积蓄，厚积薄发。|利深造、储备，之后大展。|积财有道，利长期。|需时间沉淀，稳固可成。|家底渐厚。
+27|颐|74|贞吉。观颐，自求口实。|山下有雷，颐；君子以慎言语，节饮食。|舍尔灵龟，观我朵颐，凶。/颠颐，拂经于丘颐，征凶。/拂颐，贞凶，十年勿用。/颠颐吉，虎视眈眈，其欲逐逐，无咎。/拂经，居贞吉，不可涉大川。/由颐，厉吉，利涉大川。|颐养之道，慎言节食，自食其力。|靠真本事吃饭。|量入为出。|重生活照顾，少口角。|注意饮食养生。
+28|大过|25|栋桡，利有攸往，亨。|泽灭木，大过；君子以独立不惧，遁世无闷。|藉用白茅，无咎。/枯杨生稊，老夫得其女妻，无不利。/栋桡，凶。/栋隆，吉，有它吝。/枯杨生华，老妇得其士夫，无咎无誉。/过涉灭顶，凶，无咎。|负担过重，非常之时需非常办法。|压力大，减负或找支撑。|杠杆过高有险。|条件或年龄差距大。|防屋梁结构及过劳。
+29|坎|66|习坎，有孚，维心亨，行有尚。|水洊至，习坎；君子以常德行，习教事。|习坎，入于坎窞，凶。/坎有险，求小得。/来之坎坎，险且枕，入于坎窞，勿用。/樽酒簋贰，用缶，纳约自牖，终无咎。/坎不盈，祗既平，无咎。/系用徽纆，寘于丛棘，三岁不得，凶。|重重险阻，守信定心方能出险。|困难叠加，步步为营。|风险大，忌借贷投机。|波折多，考验信任。|多忧，注意安全。
+30|离|33|利贞，亨。畜牝牛，吉。|明两作，离；大人以继明照于四方。|履错然，敬之无咎。/黄离，元吉。/日昃之离，不鼓缶而歌，则大耋之嗟，凶。/突如其来如，焚如，死如，弃如。/出涕沱若，戚嗟若，吉。/王用出征，有嘉折首，获匪其丑，无咎。|光明依附，柔顺守正则亨。|利文书、传媒、考试；需依托好平台。|财来财去，防冲动。|热情高，忌忽冷忽热。|防火与急躁。
+31|咸|27|亨，利贞，取女吉。|山上有泽，咸；君子以虚受人。|咸其拇。/咸其腓，凶，居吉。/咸其股，执其随，往吝。/贞吉悔亡，憧憧往来，朋从尔思。/咸其脢，无悔。/咸其辅颊舌。|感应相通，以虚心待人。|人缘好，利沟通合作。|因人得财。|恋爱婚姻上佳之卦。|情感融洽。
+32|恒|45|亨，无咎，利贞，利有攸往。|雷风恒；君子以立不易方。|浚恒，贞凶，无攸利。/悔亡。/不恒其德，或承之羞，贞吝。/田无禽。/恒其德，贞，妇人吉，夫子凶。/振恒，凶。|持之以恒，守常不乱。|坚持本业，不宜频换。|细水长流。|利长久婚姻。|稳定安宁。
+33|遁|17|亨，小利贞。|天下有山，遁；君子以远小人，不恶而严。|遁尾，厉，勿用有攸往。/执之用黄牛之革，莫之胜说。/系遁，有疾厉，畜臣妾吉。/好遁，君子吉，小人否。/嘉遁，贞吉。/肥遁，无不利。|适时退避，以退为进。|暂退保全，避开是非。|宜收手落袋。|一方有退意，勿紧逼。|静居为安。
+34|大壮|41|利贞。|雷在天上，大壮；君子以非礼弗履。|壮于趾，征凶。/贞吉。/小人用壮，君子用罔，贞厉。羝羊触藩，羸其角。/贞吉悔亡，藩决不羸。/丧羊于易，无悔。/羝羊触藩，不能退，不能遂，艰则吉。|气势强盛，忌恃强蛮干。|势头好，按规矩推进。|可得利，勿过度扩张。|过于强势易伤人。|克制脾气。
+35|晋|38|康侯用锡马蕃庶，昼日三接。|明出地上，晋；君子以自昭明德。|晋如摧如，贞吉。罔孚，裕无咎。/晋如愁如，贞吉。受兹介福，于其王母。/众允，悔亡。/晋如鼫鼠，贞厉。/悔亡，失得勿恤，往吉无不利。/晋其角，维用伐邑，厉吉无咎。|旭日东升，稳步晋升。|升迁、考试有利。|财运上升。|发展顺利。|蒸蒸日上。
+36|明夷|83|利艰贞。|明入地中，明夷；君子以莅众，用晦而明。|明夷于飞，垂其翼。君子于行，三日不食。/明夷，夷于左股，用拯马壮，吉。/明夷于南狩，得其大首，不可疾贞。/入于左腹，获明夷之心，于出门庭。/箕子之明夷，利贞。/不明晦，初登于天，后入于地。|光明受伤，韬光养晦。|怀才受抑，隐忍待时。|防损失，守为上。|心事难明，易受伤。|低调度过难关。
+37|家人|53|利女贞。|风自火出，家人；君子以言有物而行有恒。|闲有家，悔亡。/无攸遂，在中馈，贞吉。/家人嗃嗃，悔厉吉；妇子嘻嘻，终吝。/富家，大吉。/王假有家，勿恤吉。/有孚威如，终吉。|齐家之道，各尽其分。|利内部管理、熟人合作。|持家有道，财富渐积。|宜成家，重责任。|大利家庭。
+38|睽|32|小事吉。|上火下泽，睽；君子以同而异。|悔亡，丧马勿逐，自复；见恶人无咎。/遇主于巷，无咎。/见舆曳，其牛掣，其人天且劓，无初有终。/睽孤，遇元夫，交孚，厉无咎。/悔亡，厥宗噬肤，往何咎。/睽孤，见豕负涂，载鬼一车，先张之弧，后说之弧；匪寇婚媾，往遇雨则吉。|乖离不合，求同存异，小事可为。|意见分歧，先做小事。|大事不利。|误会多，需澄清。|姑嫂妯娌类矛盾，宜包容。
+39|蹇|67|利西南，不利东北；利见大人，贞吉。|山上有水，蹇；君子以反身修德。|往蹇来誉。/王臣蹇蹇，匪躬之故。/往蹇来反。/往蹇来连。/大蹇朋来。/往蹇来硕，吉；利见大人。|前有险阻，停步反省，求助贵人。|难进，找帮手、换路径。|求财艰难。|阻力大，缓图。|有难共担。
+40|解|46|利西南。无所往，其来复吉。有攸往，夙吉。|雷雨作，解；君子以赦过宥罪。|无咎。/田获三狐，得黄矢，贞吉。/负且乘，致寇至，贞吝。/解而拇，朋至斯孚。/君子维有解，吉。/公用射隼于高墉之上，获之无不利。|困难解除，宜速行善后。|难题化解，抓紧行动。|有回转进账。|冰释前嫌；也主分离，看爻位。|忧事消散。
+41|损|72|有孚，元吉，无咎，可贞，利有攸往。曷之用，二簋可用享。|山下有泽，损；君子以惩忿窒欲。|已事遄往，无咎，酌损之。/利贞，征凶，弗损益之。/三人行，则损一人；一人行，则得其友。/损其疾，使遄有喜，无咎。/或益之十朋之龟，弗克违，元吉。/弗损益之，无咎，贞吉。|有所舍才有所得。|先投入后回报。|短期破费，长远有益。|付出可得真心。|节俭克己。
+42|益|54|利有攸往，利涉大川。|风雷益；君子以见善则迁，有过则改。|利用为大作，元吉无咎。/或益之十朋之龟，弗克违，永贞吉。/益之用凶事，无咎。有孚中行，告公用圭。/中行告公从，利用为迁国。/有孚惠心，勿问元吉。有孚惠我德。/莫益之，或击之，立心勿恒，凶。|增益进取，利有所为。|大利发展、变革。|财运增长。|互相成就。|添丁进益。
+43|夬|21|扬于王庭，孚号有厉；告自邑，不利即戎，利有攸往。|泽上于天，夬；君子以施禄及下，居德则忌。|壮于前趾，往不胜为咎。/惕号，莫夜有戎，勿恤。/壮于頄，有凶。君子夬夬独行，遇雨若濡，有愠无咎。/臀无肤，其行次且。牵羊悔亡，闻言不信。/苋陆夬夬，中行无咎。/无号，终有凶。|决断去弊，公开果决但防过激。|当断则断，防小人。|防冲动决策。|关系面临抉择。|直言宜缓和。
+44|姤|15|女壮，勿用取女。|天下有风，姤；后以施命诰四方。|系于金柅，贞吉，有攸往，见凶。羸豕孚蹢躅。/包有鱼，无咎，不利宾。/臀无肤，其行次且，厉，无大咎。/包无鱼，起凶。/以杞包瓜，含章，有陨自天。/姤其角，吝，无咎。|不期而遇，防微杜渐。|有偶遇机会，辨别利弊。|偶得之财，防陷阱。|邂逅多，未必长久。|防外人外事干扰。
+45|萃|28|亨。王假有庙，利见大人，亨利贞。用大牲吉，利有攸往。|泽上于地，萃；君子以除戎器，戒不虞。|有孚不终，乃乱乃萃，若号，一握为笑，勿恤，往无咎。/引吉无咎，孚乃利用禴。/萃如嗟如，无攸利，往无咎，小吝。/大吉无咎。/萃有位，无咎。匪孚，元永贞，悔亡。/赍咨涕洟，无咎。|人财聚集，需防意外。|团队聚合，利大事。|聚财之象。|缘聚可成。|团聚喜庆。
+46|升|85|元亨，用见大人，勿恤，南征吉。|地中生木，升；君子以顺德，积小以高大。|允升，大吉。/孚乃利用禴，无咎。/升虚邑。/王用亨于岐山，吉无咎。/贞吉，升阶。/冥升，利于不息之贞。|如木生长，积小成大。|稳步上升。|逐步增加。|循序渐进可成。|家运向上。
+47|困|26|亨，贞大人吉，无咎，有言不信。|泽无水，困；君子以致命遂志。|臀困于株木，入于幽谷，三岁不觌。/困于酒食，朱绂方来，利用享祀，征凶无咎。/困于石，据于蒺藜，入于其宫，不见其妻，凶。/来徐徐，困于金车，吝有终。/劓刖，困于赤绂，乃徐有说，利用祭祀。/困于葛藟，于臲卼，曰动悔有悔，征吉。|受困之时，少辩多做，守志待通。|怀才受限，坚持。|资金紧张。|沟通难被理解。|共渡拮据。
+48|井|65|改邑不改井，无丧无得，往来井井。汔至亦未繘井，羸其瓶，凶。|木上有水，井；君子以劳民劝相。|井泥不食，旧井无禽。/井谷射鲋，瓮敝漏。/井渫不食，为我心恻，可用汲，王明并受其福。/井甃，无咎。/井冽寒泉食。/井收勿幕，有孚元吉。|井养不穷，守常修己，做事要到底。|安守岗位，打磨专业，终被用。|稳定收入，勿功亏一篑。|平淡长久。|邻里和睦，注意水路。
+49|革|23|己日乃孚，元亨利贞，悔亡。|泽中有火，革；君子以治历明时。|巩用黄牛之革。/己日乃革之，征吉无咎。/征凶贞厉，革言三就，有孚。/悔亡，有孚改命，吉。/大人虎变，未占有孚。/君子豹变，小人革面，征凶，居贞吉。|变革更新，时机成熟再动。|利转型、换岗。|改变模式可得利。|关系有变化。|搬迁、改造。
+50|鼎|35|元吉，亨。|木上有火，鼎；君子以正位凝命。|鼎颠趾，利出否，得妾以其子，无咎。/鼎有实，我仇有疾，不我能即，吉。/鼎耳革，其行塞，雉膏不食，方雨亏悔，终吉。/鼎折足，覆公餗，其形渥，凶。/鼎黄耳金铉，利贞。/鼎玉铉，大吉无不利。|鼎立新业，稳重得贤。|利立业、升任。|财运亨通。|可成稳固家庭。|兴旺安定。
+51|震|44|亨。震来虩虩，笑言哑哑。震惊百里，不丧匕鬯。|洊雷震；君子以恐惧修省。|震来虩虩，后笑言哑哑，吉。/震来厉，亿丧贝，跻于九陵，勿逐，七日得。/震苏苏，震行无眚。/震遂泥。/震往来厉，亿无丧，有事。/震索索，视矍矍，征凶。震不于其躬，于其邻，无咎。婚媾有言。|震动惊扰，镇定则无事。|变动多，沉着应对。|起伏大。|易有惊动口角。|虚惊居多。
+52|艮|77|艮其背，不获其身，行其庭，不见其人，无咎。|兼山艮；君子以思不出其位。|艮其趾，无咎，利永贞。/艮其腓，不拯其随，其心不快。/艮其限，列其夤，厉薰心。/艮其身，无咎。/艮其辅，言有序，悔亡。/敦艮，吉。|适可而止，安守本分。|暂停整理，不越位。|守财不动。|进展停滞。|安静为福。
+53|渐|57|女归吉，利贞。|山上有木，渐；君子以居贤德善俗。|鸿渐于干，小子厉，有言无咎。/鸿渐于磐，饮食衎衎，吉。/鸿渐于陆，夫征不复，妇孕不育，凶；利御寇。/鸿渐于木，或得其桷，无咎。/鸿渐于陵，妇三岁不孕，终莫之胜，吉。/鸿渐于陆，其羽可用为仪，吉。|循序渐进，如鸿雁高飞。|按部就班升进。|慢财。|婚嫁吉卦，按礼而行。|逐步改善。
+54|归妹|42|征凶，无攸利。|泽上有雷，归妹；君子以永终知敝。|归妹以娣，跛能履，征吉。/眇能视，利幽人之贞。/归妹以须，反归以娣。/归妹愆期，迟归有时。/帝乙归妹，其君之袂不如其娣之袂良，月几望，吉。/女承筐无实，士刲羊无血，无攸利。|名分不正或操之过急，宜慎。|位置不稳，勿冒进。|不利投资。|冲动结合易生悔。|关系名分需理清。
+55|丰|43|亨，王假之，勿忧，宜日中。|雷电皆至，丰；君子以折狱致刑。|遇其配主，虽旬无咎，往有尚。/丰其蔀，日中见斗，往得疑疾，有孚发若，吉。/丰其沛，日中见沫，折其右肱，无咎。/丰其蔀，日中见斗，遇其夷主，吉。/来章，有庆誉，吉。/丰其屋，蔀其家，窥其户，阒其无人，三岁不觌，凶。|盛大丰满，日中则昃。|高峰期，居安思危。|收益丰，及时保存。|热烈，防盛后转淡。|兴盛但忌隔阂。
+56|旅|37|小亨，旅贞吉。|山上有火，旅；君子以明慎用刑而不留狱。|旅琐琐，斯其所取灾。/旅即次，怀其资，得童仆贞。/旅焚其次，丧其童仆，贞厉。/旅于处，得其资斧，我心不快。/射雉一矢亡，终以誉命。/鸟焚其巢，旅人先笑后号咷，丧牛于易，凶。|客居在外，谦慎小亨。|出差、异地、过渡期。|看好财物。|聚少离多。|奔波不定。
+57|巽|55|小亨，利有攸往，利见大人。|随风巽；君子以申命行事。|进退，利武人之贞。/巽在床下，用史巫纷若，吉无咎。/频巽，吝。/悔亡，田获三品。/贞吉悔亡，无不利，无初有终。/巽在床下，丧其资斧，贞凶。|谦顺渗透，忌优柔寡断。|顺势而入，利贸易传播。|有利可图，如市场三倍之象。|温和接近，别犹豫。|和顺。
+58|兑|22|亨，利贞。|丽泽兑；君子以朋友讲习。|和兑，吉。/孚兑，吉，悔亡。/来兑，凶。/商兑未宁，介疾有喜。/孚于剥，有厉。/引兑。|喜悦和说，真诚则吉，防谄媚。|利口才、销售、服务。|有进账，防应酬开支。|愉快，防口舌与第三者。|欢聚。
+59|涣|56|亨。王假有庙，利涉大川，利贞。|风行水上，涣；先王以享于帝立庙。|用拯马壮，吉。/涣奔其机，悔亡。/涣其躬，无悔。/涣其群，元吉。涣有丘，匪夷所思。/涣汗其大号，涣王居，无咎。/涣其血，去逖出，无咎。|离散化解，聚拢人心。|打破僵局，利远行。|财易散。|防疏远分离。|家人分散，常联系。
+60|节|62|亨。苦节不可贞。|泽上有水，节；君子以制数度，议德行。|不出户庭，无咎。/不出门庭，凶。/不节若，则嗟若，无咎。/安节，亨。/甘节，吉，往有尚。/苦节，贞凶，悔亡。|有节制，但勿过苛。|量力而行。|节流理财。|有分寸，忌管束过严。|立规矩。
+61|中孚|52|豚鱼吉，利涉大川，利贞。|泽上有风，中孚；君子以议狱缓死。|虞吉，有它不燕。/鸣鹤在阴，其子和之；我有好爵，吾与尔靡之。/得敌，或鼓或罢，或泣或歌。/月几望，马匹亡，无咎。/有孚挛如，无咎。/翰音登于天，贞凶。|诚信感人。|以信立业，利合作。|守信得利。|真诚相应，吉。|互信和睦。
+62|小过|47|亨，利贞。可小事，不可大事。飞鸟遗之音，不宜上宜下，大吉。|山上有雷，小过；君子以行过乎恭，丧过乎哀，用过乎俭。|飞鸟以凶。/过其祖，遇其妣；不及其君，遇其臣，无咎。/弗过防之，从或戕之，凶。/无咎，弗过遇之。往厉必戒，勿用永贞。/密云不雨，自我西郊；公弋取彼在穴。/弗遇过之，飞鸟离之，凶，是谓灾眚。|小事可过，大事不宜，宜下不宜上。|做细事，不图高。|小利。|小矛盾，低姿态。|谨慎持家。
+63|既济|63|亨小，利贞，初吉终乱。|水在火上，既济；君子以思患而豫防之。|曳其轮，濡其尾，无咎。/妇丧其茀，勿逐，七日得。/高宗伐鬼方，三年克之，小人勿用。/繻有衣袽，终日戒。/东邻杀牛，不如西邻之禴祭，实受其福。/濡其首，厉。|事已成就，守成防乱。|目标达成，防松懈。|落袋为安。|已定之缘，用心维护。|安稳中防小患。
+64|未济|36|亨，小狐汔济，濡其尾，无攸利。|火在水上，未济；君子以慎辨物居方。|濡其尾，吝。/曳其轮，贞吉。/未济，征凶，利涉大川。/贞吉悔亡，震用伐鬼方，三年有赏于大国。/贞吉无悔，君子之光，有孚吉。/有孚于饮酒，无咎，濡其首，有孚失是。|事尚未成，仍有希望，谨慎收尾。|差临门一脚。|暂未到手。|尚需努力。|慢慢理顺。`;
+const $=(s,e=document)=>e.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const H=RAW.split('\n').map(l=>{const f=l.split('|');return{n:+f[0],name:f[1],up:+f[2][0],lo:+f[2][1],ci:f[3],xiang:f[4],yao:f[5].split('/'),da:f[6],work:f[7],money:f[8],love:f[9],home:f[10]}});
+// 八卦 (先天数 1-8)
+const T=[null,
+{n:'乾',x:'天',s:'☰',b:'111',el:'金',dir:'西北',ren:'老父、长官、老人',wu:'马、天鹅、圆物、金玉、镜、冠',xing:'刚健',an:'🐎',pp:'👴'},
+{n:'兑',x:'泽',s:'☱',b:'110',el:'金',dir:'正西',ren:'少女、歌者、巫师、媒人',wu:'羊、缺损之物、乐器、刀类、带口之器',xing:'喜悦',an:'🐑',pp:'👧'},
+{n:'离',x:'火',s:'☲',b:'101',el:'火',dir:'正南',ren:'中女、文人、军士',wu:'雉鸟、书信、灯火、甲胄、龟蟹、干燥之物',xing:'光明',an:'🦚',pp:'👩'},
+{n:'震',x:'雷',s:'☳',b:'100',el:'木',dir:'正东',ren:'长男、少年',wu:'龙、蛇、竹木、乐器、鲜花草、车',xing:'震动',an:'🐉',pp:'👨'},
+{n:'巽',x:'风',s:'☴',b:'011',el:'木',dir:'东南',ren:'长女、僧尼、商人',wu:'鸡、绳索、长木、扇、羽毛、香气',xing:'顺入',an:'🐓',pp:'👩‍🌾'},
+{n:'坎',x:'水',s:'☵',b:'010',el:'水',dir:'正北',ren:'中男、舟人、盗者',wu:'猪、鱼、水酒、弓轮、带核之物',xing:'险陷',an:'🐖',pp:'🧑'},
+{n:'艮',x:'山',s:'☶',b:'001',el:'土',dir:'东北',ren:'少男、童子、山中人',wu:'狗、鼠、石、门、瓜果、手指',xing:'静止',an:'🐕',pp:'👦'},
+{n:'坤',x:'地',s:'☷',b:'000',el:'土',dir:'西南',ren:'老母、农人、众人',wu:'牛、布帛、五谷、方物、瓦器、车舆',xing:'柔顺',an:'🐂',pp:'👵'}];
+const byBits=b=>T.findIndex(t=>t&&t.b===b);
+const find=(u,l)=>H.find(h=>h.up===u&&h.lo===l);
+const bitsOf=h=>T[h.lo].b+T[h.up].b;
+const fromBits=b=>find(byBits(b.slice(3)),byBits(b.slice(0,3)));
+const full=h=>h.up===h.lo?`${h.name}为${T[h.up].x}`:`${T[h.up].x}${T[h.lo].x}${h.name}`;
+const yaoName=(h,i)=>{const y=bitsOf(h)[i]==='1'?'九':'六';return i===0?'初'+y:i===5?'上'+y:y+'二三四五'[i-1]};
+const flip=c=>c==='1'?'0':'1';
+const BR='子丑寅卯辰巳午未申酉戌亥';
+const mod=(n,m)=>((n-1)%m+m)%m+1;
+
+function draw(h,mv){return `<span class="yaos" aria-hidden="true">${[...bitsOf(h)].map((c,i)=>`<span class="yao ${c==='1'?'':'yin'} ${mv===i+1?'mv':''}">${c==='1'?'<i></i>':'<i></i><i></i>'}</span>`).join('')}</span>`}
+
+// 卦图: 按上下卦之象构图
+function scene(h){
+ const part=(t,top)=>{const y=top?0:150;switch(t){
+  case 1:return top?'<circle cx="320" cy="55" r="30" fill="#d9a441"/><g fill="#fff" opacity=".85"><ellipse cx="90" cy="60" rx="60" ry="18"/><ellipse cx="220" cy="38" rx="48" ry="14"/></g>':'<g fill="#fff" opacity=".9"><ellipse cx="80" cy="235" rx="110" ry="34"/><ellipse cx="260" cy="250" rx="160" ry="40"/></g>';
+  case 2:return `<ellipse cx="200" cy="${y+(top?75:80)}" rx="150" ry="${top?32:45}" fill="#7fb0b5"/><path d="M90 ${y+75}q20-8 40 0t40 0M220 ${y+90}q20-8 40 0t40 0" stroke="#fff" fill="none" stroke-width="3"/>`;
+  case 3:return top?'<circle cx="200" cy="70" r="42" fill="#c4472f"/><circle cx="200" cy="70" r="58" fill="none" stroke="#c4472f" opacity=".4" stroke-width="5"/>':'<path d="M60 285q-5-60 30-90q0 35 22 42q-4-45 30-75q-5 50 25 70q18 24 0 53z M270 285q-10-45 22-72q2 28 18 32q0-35 25-52q-4 40 18 55q14 20 2 37z" fill="#c4472f" opacity=".8"/>';
+  case 4:return `<g fill="#8b93a3"><ellipse cx="110" cy="${y+45}" rx="75" ry="24"/><ellipse cx="280" cy="${y+50}" rx="70" ry="22"/></g><path d="M130 ${y+60}l-22 40h18l-15 40 42-52h-20l18-28z M300 ${y+65}l-18 32h14l-12 32 34-42h-16l14-22z" fill="#e0b23c"/>`;
+  case 5:return `<path d="M20 ${y+50}q90-30 170 0t110-12 M60 ${y+85}q80-25 150 0t140-5" stroke="#6f8f86" stroke-width="5" fill="none" stroke-linecap="round"/>`+(top?'':'<path d="M345 285V170" stroke="#5a4a38" stroke-width="9"/><g fill="#4f7a5c"><circle cx="345" cy="160" r="32"/><circle cx="318" cy="182" r="22"/><circle cx="370" cy="184" r="22"/></g>');
+  case 6:return top?'<g fill="#7d8798"><ellipse cx="130" cy="48" rx="80" ry="24"/><ellipse cx="270" cy="55" rx="75" ry="22"/></g><path d="M100 78l-8 24M150 80l-8 24M200 76l-8 24M250 82l-8 24M300 78l-8 24" stroke="#4d7ea8" stroke-width="3"/>':'<path d="M0 215q50-24 100 0t100 0t100 0t100 0V300H0z" fill="#4d7ea8"/><path d="M0 245q50-20 100 0t100 0t100 0t100 0" stroke="#fff" fill="none" stroke-width="3"/>';
+  case 7:return `<path d="M20 ${y+135}L130 ${y+25}l55 60 45-40 150 90z" fill="#5f7266"/><path d="M105 ${y+50}l25-25 22 24-14-4-10 10-9-9z" fill="#fff"/>`;
+  case 8:return top?'<path d="M0 105q100-35 200-5t200-8v35q-100-18-200 2T0 128z" fill="#b99b6b"/>':'<path d="M0 205q110-30 200-5t200-8V300H0z" fill="#b99b6b"/><path d="M30 255h150M210 270h160M90 232h120" stroke="#8c7048" stroke-width="3"/>';
+ }};
+ const u=T[h.up],l=T[h.lo];
+ return `<svg class="pic" viewBox="0 0 400 300" role="img" aria-label="${full(h)}卦图：上${u.x}下${l.x}">
+ <rect width="400" height="300" fill="#e6e0cd"/>${part(h.up,true)}${part(h.lo,false)}
+ <g font-size="42" text-anchor="middle" style="filter:sepia(.35)"><text x="95" y="175">${u.an}</text><text x="300" y="175">${u.pp}</text><text x="130" y="262">${l.pp}</text><text x="255" y="262">${l.an}</text></g>
+ <g font-family="serif" fill="#2a2418"><rect x="8" y="8" width="34" height="${h.name.length*26+14}" fill="#fbf6e6" stroke="#a02a50"/>${[...h.name].map((c,i)=>`<text x="25" y="${35+i*26}" font-size="22" text-anchor="middle">${c}</text>`).join('')}</g></svg>
+ <p class="mute">卦图意象：上${u.n}为${u.x}（${u.an} ${u.pp}），下${l.n}为${l.x}（${l.pp} ${l.an}）。“${h.xiang.split('；')[0].replace(/。$/,'')}”。此图按卦象构图，非古籍版画。</p>`;
+}
+
+// 五行
+const SHENG={木:'火',火:'土',土:'金',金:'水',水:'木'},KE={木:'土',土:'水',水:'火',火:'金',金:'木'};
+const rel=(ti,y)=>ti===y?'he':SHENG[y]===ti?'ys':SHENG[ti]===y?'ts':KE[ti]===y?'tk':'yk';
+const REL={
+ ys:['用生体','用卦五行生体卦，表示外部条件或所问之事对体有助；仍须结合卦辞、动爻与具体情境判断。'],
+ he:['体用比和','体用五行相同，表示双方同气相应；具体吉凶仍须结合卦辞、动爻与所问之事判断。'],
+ tk:['体克用','体卦五行克用卦，表示体对用有制约；也可能意味着需要主动投入力量，不能直接等同吉。'],
+ ts:['体生用','体卦五行生用卦，表示体有所付出或泄耗；程度与结果须结合全卦判断。'],
+ yk:['用克体','用卦五行克体卦，表示外部压力或所问之事对体形成制约；不能脱离卦辞、动爻断定必凶。']
+};
+const relName=(r,w)=>({ys:w+'生体',he:w+'与体比和',tk:'体克'+w,ts:'体生'+w,yk:w+'克体'})[r];
+const MATTERS={综合:null,事业求名:null,求财:null,交易合作:null,婚恋:null,家宅:null,出行:null,行人音讯:null,疾病健康:null,失物:null,官讼纠纷:null,学业考试:null,谒见求人:null};
+
+// 农历
+function lunar(d){try{const p=new Intl.DateTimeFormat('en-u-ca-chinese',{year:'numeric',month:'numeric',day:'numeric'}).formatToParts(d);const g=k=>p.find(x=>x.type===k)?.value;const ms=g('month'),y=+(g('relatedYear')||g('year'));if(!y||y<1900||!ms)return null;return{y,m:parseInt(ms),leap:/\D/.test(ms),d:+g('day'),yz:((y-4)%12+12)%12+1}}catch(e){return null}}
+const hourNum=h=>Math.floor((h+1)/2)%12+1;
+
+function cast(up,lo,mv,meta){return{up:mod(up,8),lo:mod(lo,8),mv:mod(mv,6),...meta}}
+
+function analyze(c){
+ const ben=find(c.up,c.lo),b=bitsOf(ben),i=c.mv-1;
+ const bian=fromBits(b.slice(0,i)+flip(b[i])+b.slice(i+1));
+ // 互卦按六爻自下而上取二三四爻为下互、三四五爻为上互
+ const huBits=b.slice(1,4)+b.slice(2,5);
+ const hu=fromBits(huBits);
+ const lowerMoves=c.mv<=3;
+ const ti=lowerMoves?c.up:c.lo,yong=lowerMoves?c.lo:c.up,bg=lowerMoves?bian.lo:bian.up;
+ const tel=T[ti].el;
+ const r={yong:rel(tel,T[yong].el),hu1:rel(tel,T[hu.lo].el),hu2:rel(tel,T[hu.up].el),bian:rel(tel,T[bg].el)};
+ const zong=fromBits([...b].reverse().join('')),cuo=fromBits([...b].map(flip).join(''));
+ return{ben,hu,bian,zong,cuo,ti,yong,bg,tel,r};
+}
+// ---------- 状态与存储 ----------
+const S={tab:'cast',method:'time',matter:'综合',q:'',res:null,sel:1,records:[],find:'',chat:[],quiz:null};
+let db=null,uid=null,sample=null,dl=null,busy=null;
+const LS='meihua-records';
+const local=()=>{try{return JSON.parse(localStorage.getItem(LS))||[]}catch(e){return[]}};
+S.records=local();
+(async()=>{if(!window.claude?.use)return;
+ try{sample=await claude.use('sample')}catch(e){}
+ try{const d=await claude.use('db'),u=await claude.use('user');if(d&&u){const id=await u.id();if(id){const col=d.collection('data/users/'+id);col.onSnapshot(s=>{db=col;S.records=s.docs.map(x=>({...x.data(),id:x.id})).sort((a,b)=>b.t-a.t);if(S.tab==='log')render()},()=>{})}}}catch(e){}
+ if(S.res&&S.tab==='gua')render();
+})();
+async function saveRec(rec){try{if(db){const{id,...d}=rec;await db.doc(id).set(d)}else{S.records=[rec,...S.records.filter(r=>r.id!==rec.id)].sort((a,b)=>b.t-a.t);localStorage.setItem(LS,JSON.stringify(S.records))}return true}catch(e){return false}}
+async function delRec(id){try{if(db)await db.doc(id).delete();else{S.records=S.records.filter(r=>r.id!==id);localStorage.setItem(LS,JSON.stringify(S.records));render()}}catch(e){}}
+
+// 在 claude.ai 之外打开时, 用自己的接口密钥
+const KEY='meihua-api',OWN=!window.claude;
+const PRE={
+ openai:{n:'ChatGPT（OpenAI）',url:'https://api.openai.com/v1/chat/completions',model:'gpt-6.2-sol',site:'platform.openai.com/api-keys'},
+ deepseek:{n:'DeepSeek',url:'https://api.deepseek.com/chat/completions',model:'deepseek-flash',site:'platform.deepseek.com/api_keys'},
+ doubao:{n:'豆包（火山方舟）',url:'https://ark.cn-beijing.volces.com/api/v3/chat/completions',model:'doubao-seed-2-1-pro-260915',site:'ark.volcengine.com/region:cn-beijing/apiKey'},
+ claude:{n:'Claude（Anthropic）',url:'https://api.anthropic.com/v1/messages',model:'claude-sonnet-5-5',site:'console.anthropic.com'},
+ qwen:{n:'通义千问（阿里云百炼，北京）',url:'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions',model:'qwen4-max',site:'bailian.console.aliyun.com/model/settings/api-key'},
+ kimi:{n:'Kimi（月之暗面）',url:'https://api.moonshot.cn/v1/chat/completions',model:'kimi-k3.1-pro',site:'platform.kimi.com/console/api-keys'},
+ zhipu:{n:'智谱 GLM',url:'https://open.bigmodel.cn/api/paas/v4/chat/completions',model:'glm-4.7-flash',site:'bigmodel.cn（控制台里创建 API Key）'},
+ custom:{n:'其他（OpenAI 兼容接口）',url:'',model:'',site:''}};
+let store={pick:'deepseek',cfg:{}};
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o?.cfg&&PRE[o.pick])store=o;else if(o?.key)store.cfg.deepseek=o}catch(e){}
+const conf=id=>({url:PRE[id].url,model:PRE[id].model,key:'',...store.cfg[id]});
+let api=conf(store.pick),tier='default';
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(store));return true}catch(e){return false}};
+async function ownAsk(messages,{signal,onText}){
+ const claude=store.pick==='claude';
+ const headers=claude?{'Content-Type':'application/json','x-api-key':api.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'}:{'Content-Type':'application/json',Authorization:'Bearer '+api.key};
+ let res;try{res=await fetch(api.url,{method:'POST',signal,headers,body:JSON.stringify(claude?{model:api.model,max_tokens:16000,messages}:{model:api.model,messages})})}
+ catch(e){throw{code:'network'}}
+ if(!res.ok)throw{code:'http',status:res.status};
+ const j=await res.json().catch(()=>null);
+ const text=claude?(j?.content||[]).filter(x=>x.type==='text').map(x=>x.text).join(''):j?.choices?.[0]?.message?.content;
+ if(!text)throw{code:'empty'};onText({text});return{text};
+}
+if(OWN&&api.key)sample=ownAsk;
+const apiBox=()=>`<details ${api.key?'':'open'}><summary>选择 AI：${PRE[store.pick].n}（点这里更换）</summary><div style="display:flex;flex-direction:column;gap:8px">
+ <label>用哪一家<select id="apipick">${opts(Object.entries(PRE).map(([k,v])=>[k,v.n+(store.cfg[k]?.key?'（已填密钥）':'')]),store.pick)}</select></label>
+ <label>密钥 API Key<input type="password" id="apikey" value="${esc(api.key)}" autocomplete="off"></label>
+ <label>接口地址<input id="apiurl" value="${esc(api.url)}"></label><label>模型名<input id="apimodel" value="${esc(api.model)}"></label>
+ <div><button data-act="apisave">保存设置</button></div>
+ <p class="mute">${PRE[store.pick].site?'密钥在 '+PRE[store.pick].site+' 创建。':''}各家收费和免费额度以官网为准。密钥只存在本机浏览器里，请只给自己用。</p></div></details>`;
+const tierBox=()=>`<label>解卦方式<select id="tier">${opts([['quick','快速：出字快，较简短'],['default','标准'],['complex','深入：更细致，等得更久']],tier)}</select></label>`;
+const aiError=e=>e.code==='http'?(e.status===401?'密钥不正确，请检查设置。':e.status===402?'接口账户余额不足。':'接口返回错误 '+e.status+'，请检查地址和模型名。'):e.code==='network'?'连不上接口：请检查网络和接口地址（有的服务不允许网页直接调用）。':e.code==='rate_limited'?'请求太频繁或额度已用完，请稍后再试。':e.code==='not_granted'?'未获授权使用 AI。刷新页面后重试并点允许，或用“复制解卦提示词”。':'AI 暂时无法回答（错误代码：'+(e.code||'未知')+'）。';
+
+// ---------- 起卦 ----------
+const METHODS={time:'时间起卦',num:'报数起卦',word:'字占',thing:'见物见人（端法）',manual:'手动排卦'};
+const WHEN={time:'没有任何外应，心里正想着一件事时用。最经典的方法。',num:'让问事人随口报数，或数到的物件、听到的敲门声次数。',word:'问事人写一个字或一句话时用。',thing:'偶然看见某人、某物、某动物从某个方向来时用。',manual:'已经知道上下卦和动爻，或照书上例子练习时用。'};
+const opts=(a,sel)=>a.map(([v,t])=>`<option value="${v}" ${v==sel?'selected':''}>${esc(t)}</option>`).join('');
+const num=(id,label,v='')=>`<label>${label}<input type="number" min="0" id="${id}" value="${v}"></label>`;
+const triOpts=sel=>opts(T.slice(1).map((t,i)=>[i+1,`${t.n}（${t.x}）`]),sel);
+const brOpts=sel=>opts([...BR].map((c,i)=>[i+1,`${c} ${i+1}`]),sel);
+function nowParts(){const d=new Date();return{L:lunar(d),hz:hourNum(d.getHours()),d}}
+
+function form(){
+ const {L,hz,d}=nowParts(),m=S.method;
+ const hourSel=`<label>时辰<select id="hz">${brOpts(hz)}</select></label>`;
+ if(m==='time')return `<p class="mute">现在：公历 ${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}${L?`，农历 ${L.y}年${L.leap?'闰':''}${L.m}月${L.d}日`:'。浏览器无法换算农历，请手动填写'}</p>
+ <div class="row"><label>换个时间（可选）<input type="datetime-local" id="dt"></label></div>
+ <div class="row"><label>年支<select id="yz">${brOpts(L?.yz||1)}</select></label>${num('lm','农历月',L?.m||1)}${num('ld','农历日',L?.d||1)}${hourSel}</div>
+ <p class="mute">(年+月+日) ÷8 得上卦；再加时辰数 ÷8 得下卦；总数 ÷6 得动爻。闰月按本月计；23点起算子时，日期仍按当天，如从“子时换日”请把日数加一。</p>`;
+ if(m==='num')return `<div class="row">${num('n1','第一个数')}${num('n2','第二个数（选填）')}${num('n3','第三个数（选填）')}${hourSel}</div>
+ <label class="row" style="flex-direction:row"><input type="checkbox" id="addh" checked> 动爻加时辰数</label>
+ <ul class="mute"><li>一个数（物数、声音）：数为上卦，时辰为下卦，两者之和取动爻。</li><li>两个数：前为上卦，后为下卦，和（加时）取动爻。丈尺、尺寸同理：丈数在上，尺数在下。</li><li>三个数（后人常用）：依次为上卦、下卦、动爻，不再加时。</li></ul>`;
+ if(m==='word')return `<label>写下一个字、词或一句话<input id="txt" maxlength="40" placeholder="如：西林、今日动静如何"></label><div id="strokes"></div><div class="row">${hourSel}</div>
+ <label class="row" style="flex-direction:row"><input type="checkbox" id="addh"> 动爻加时辰数</label>
+ <p class="mute">一字：左半笔画为上，右半为下。二、三字：按笔画（前半为上，后半为下，前少后多）。四至十字：按声调数（平1、上2、去3、入4）。十一字以上：按字数分。</p>`;
+ if(m==='thing')return `<div class="row"><label>看到的人或物（作上卦）<select id="obj">${opts(T.slice(1).map((t,i)=>[i+1,`${t.n}：${t.ren}｜${t.wu}`]),1)}</select></label></div>
+ <div class="row"><label>它在你的哪个方位／从哪来（作下卦）<select id="dir">${opts(T.slice(1).map((t,i)=>[i+1,`${t.dir}（${t.n}）`]),1)}</select></label>${hourSel}</div>
+ <p class="mute">物为上卦，方位为下卦，两卦数加时辰数 ÷6 得动爻。</p>`;
+ return `<div class="row"><label>上卦<select id="mu">${triOpts(1)}</select></label><label>下卦<select id="ml">${triOpts(1)}</select></label><label>动爻<select id="mm">${opts([1,2,3,4,5,6].map(i=>[i,'第'+i+'爻']),1)}</select></label></div>`;
+}
+function toneOf(c){try{const s=cnchar.spell(c,'tone','low');const marks=['āēīōūǖ','áéíóúǘ','ǎěǐǒǔǚ','àèìòùǜ'];const k=marks.findIndex(g=>[...s].some(x=>g.includes(x)));return k<0?1:[1,1,2,3][k]}catch(e){return ''}}
+const strokeOf=c=>{try{return cnchar.stroke(c)||''}catch(e){return ''}};
+function wordFields(){
+ const cs=[...($('#txt')?.value||'')].filter(c=>/\p{Script=Han}/u.test(c)),n=cs.length,box=$('#strokes');if(!box)return;
+ if(!n){box.innerHTML='';return}
+ if(n===1)box.innerHTML=`<div class="row">${num('sl','左（上）半笔画')}${num('sr','右（下）半笔画')}</div><p class="mute">“${esc(cs[0])}”共 ${strokeOf(cs[0])||'？'} 画，请按字形左右或上下拆分后填入。</p>`;
+ else if(n<=10){const tone=n>=4;box.innerHTML=`<div class="row">${cs.map((c,i)=>num('c'+i,`${esc(c)} ${tone?'声调数':'笔画'}`,tone?toneOf(c):strokeOf(c))).join('')}</div><p class="mute">已自动填入${tone?'普通话声调（轻声按1；古入声字请改为4）':'简体笔画（古法用繁体，可自行修改）'}。空白处请手填。</p>`}
+ else box.innerHTML=`<p class="mute">共 ${n} 字，按字数起卦。</p>`;
+}
+function doCast(){
+ const v=id=>Math.floor(+($('#'+id)?.value||0)),m=S.method,{L,hz}=nowParts();
+ const hv=$('#hz')?v('hz'):hz;let c,month=L?.m,fail=t=>{$('#err').textContent=t};
+ const meta=steps=>({steps,month,method:METHODS[m],hour:hv,t:Date.now()});
+ if(m==='time'){const y=v('yz'),mo=v('lm'),d=v('ld');if(!(mo>=1&&mo<=12&&d>=1&&d<=30))return fail('农历月填 1–12，日填 1–30。');month=mo;const a=y+mo+d,b=a+hv;
+  c=cast(a,b,b,meta([`上卦：年${y}+月${mo}+日${d}=${a}，除8余数 ${mod(a,8)}`,`下卦：${a}+时${hv}=${b}，除8余数 ${mod(b,8)}`,`动爻：${b} 除6余数 ${mod(b,6)}`]))}
+ else if(m==='num'){const a=v('n1'),b=v('n2'),k=v('n3'),add=$('#addh').checked?hv:0;if(a<1)return fail('请至少填写第一个数（正整数）。');
+  if(b&&k)c=cast(a,b,k,meta([`上卦 ${a}→${mod(a,8)}，下卦 ${b}→${mod(b,8)}，动爻 ${k}→${mod(k,6)}`]));
+  else if(b){const s=a+b+add;c=cast(a,b,s,meta([`上卦 ${a}→${mod(a,8)}，下卦 ${b}→${mod(b,8)}`,`动爻：${a}+${b}${add?'+时'+add:''}=${s}→${mod(s,6)}`]))}
+  else{const s=a+hv+add;c=cast(a,hv,s,meta([`上卦 ${a}→${mod(a,8)}，下卦为时辰 ${hv}→${mod(hv,8)}`,`动爻：${a}+${hv}${add?'+时'+add:''}=${s}→${mod(s,6)}`]))}}
+ else if(m==='word'){const cs=[...$('#txt').value].filter(x=>/\p{Script=Han}/u.test(x)),n=cs.length,add=$('#addh').checked?hv:0;if(!n)return fail('请先写下汉字。');
+  let a,b;if(n===1){a=v('sl');b=v('sr')}else if(n<=10){const vals=cs.map((_,i)=>v('c'+i));if(vals.some(x=>x<1))return fail('每个字下面的数字都要填。');const h=Math.floor(n/2),sum=x=>x.reduce((p,q)=>p+q,0);a=sum(vals.slice(0,h));b=sum(vals.slice(h))}else{a=Math.floor(n/2);b=n-a}
+  if(!(a>0&&b>0))return fail('请填写上下两部分的笔画数。');const s=a+b+add;
+  c=cast(a,b,s,meta([`上卦 ${a}→${mod(a,8)}，下卦 ${b}→${mod(b,8)}`,`动爻：${a}+${b}${add?'+时'+add:''}=${s}→${mod(s,6)}`]));c.word=$('#txt').value}
+ else if(m==='thing'){const a=v('obj'),b=v('dir'),s=a+b+hv;c=cast(a,b,s,meta([`上卦（物）${T[a].n}${a}，下卦（方位）${T[b].n}${b}`,`动爻：${a}+${b}+时${hv}=${s}→${mod(s,6)}`]))}
+ else c=cast(v('mu'),v('ml'),v('mm'),meta(['手动指定上下卦与动爻']));
+ c.q=S.q.trim();c.matter=S.matter;c.id='r'+c.t;S.res=c;S.chat=[];busy?.abort();go('gua');
+}
+
+// ---------- 页面 ----------
+function pageCast(){return `<section class="box"><h2>一、所问何事</h2>
+ <label>写下你要问的事（AI 解卦会用到）<textarea id="q" maxlength="500" placeholder="例：下个月换工作的事能不能成？目前情况是……">${esc(S.q)}</textarea></label>
+ <div class="chips">${Object.keys(MATTERS).map(k=>`<button data-matter="${k}" aria-pressed="${S.matter===k}">${k}</button>`).join('')}</div></section>
+ <section class="box"><h2>二、选择起卦方法</h2><div class="chips">${Object.entries(METHODS).map(([k,t])=>`<button data-method="${k}" aria-pressed="${S.method===k}">${t}</button>`).join('')}</div>
+ <p>${WHEN[S.method]}</p>${form()}<div class="row"><button class="go" data-act="cast">起卦</button><span id="err" class="warn" role="alert"></span></div></section>`}
+
+const guaBtn=(h,label,mv)=>`<button class="gua" data-open="${h.n}"><span class="mute">${label}</span>${draw(h,mv)}<b class="serif">${full(h)}</b></button>`;
+const topics=h=>`<table><tr><th>大意</th><td>${h.da}</td></tr><tr><th>事业</th><td>${h.work}</td></tr><tr><th>财运</th><td>${h.money}</td></tr><tr><th>婚恋</th><td>${h.love}</td></tr><tr><th>家庭</th><td>${h.home}</td></tr></table>`;
+
+function pageGua(){
+ const c=S.res;if(!c)return `<section class="box"><p>还没有起卦。</p><div><button class="go" data-go="cast">去起卦</button></div></section>`;
+ const A=analyze(c),{ben,hu,bian,r}=A,t=T[A.ti],y=T[A.yong],mi=c.mv-1;
+ return `<section class="box">${c.q?`<p><b>所问：</b>${esc(c.q)}</p>`:''}<p class="mute">${esc(c.method)}${c.word?'「'+esc(c.word)+'」':''} · ${new Date(c.t).toLocaleString('zh-CN')} · 占${esc(c.matter)}</p>
+ <div class="three">${guaBtn(ben,'本卦 · 起因',c.mv)}${guaBtn(hu,'互卦 · 过程')}${guaBtn(bian,'变卦 · 结果',c.mv)}</div>
+ <p class="verdict">卦象判断</p><p>不以分数或单一五行关系机械定吉凶。先看本卦卦辞与动爻，再结合体用、互卦所示过程、变卦所示变化，并联系所问之事作出判断。</p>
+ <details><summary>起卦算法</summary><ul>${c.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></details></section>
+ <section class="box"><h2>体用分析</h2><p>动爻在${c.mv<=3?'下':'上'}卦，故<b>体卦为${t.n}（${A.tel}）</b>代表自己，<b>用卦为${y.n}（${y.el}）</b>代表所问之事。</p>
+ <div class="scroll"><table><tr><th>观察位置</th><th>卦象</th><th>与体卦的五行关系</th><th>关系说明</th></tr>
+ ${[['用卦（当前所问）',r.yong,'用',y],['下互（过程）',r.hu1,'下互',T[hu.lo]],['上互（过程）',r.hu2,'上互',T[hu.up]],['变卦（变化趋向）',r.bian,'变卦',T[A.bg]]].map(([a,k,w,g])=>`<tr><td>${a}</td><td>${g.n}（${g.el}）</td><td>${relName(k,w)}</td><td>${REL[k][1]}</td></tr>`).join('')}</table></div>
+ <p class="mute">应期不由单一五行关系自动推出；需结合动爻、卦气、占时及具体问题另行分析。</p></section>
+ <section class="box" id="aibox"><h2>AI 解卦</h2><label>补充背景或追问<textarea id="ask" maxlength="500" placeholder="可留空，直接点“请 AI 解卦”"></textarea></label>
+ <div class="row">${sample?`<button class="go" data-act="ai">${S.chat.length?'继续追问':'请 AI 解卦'}</button><button data-act="stop">停止</button>`:''}<button data-act="copy">复制解卦提示词</button><span id="aimsg" class="mute" role="status">${sample?'':OWN?'先在下面填好密钥，或复制提示词到任意 AI 使用。':'这里暂时用不了内置 AI，可复制提示词到任意 AI 使用。'}</span></div>
+ ${OWN?apiBox():sample?tierBox():''}<textarea id="promptbox" hidden></textarea><div id="chat">${chatHTML()}</div></section>
+ <section class="box"><h2>卦图</h2>${scene(ben)}</section>
+ <section class="box"><h2>周易经文</h2><h3>本卦 ${full(ben)}</h3><p>卦辞：${ben.ci}</p><p>大象：${ben.xiang}</p><p class="plum">动爻 ${yaoName(ben,mi)}：${ben.yao[mi]}</p>
+ <h3>变卦 ${full(bian)}</h3><p>卦辞：${bian.ci}</p><p>大象：${bian.xiang}</p><p>互卦 ${full(hu)}：${hu.da}</p></section>
+ <section class="box"><h2>分类解读</h2><p class="mute">按卦义整理的白话解读（《周易》原文本身不分门类）。</p><h3>现状：${ben.name}</h3>${topics(ben)}<h3>结果：${bian.name}</h3>${topics(bian)}</section>
+ <section class="box"><h2>其他观察</h2><p>当前用卦与体卦的关系：<b>${REL[r.yong][0]}</b>。这只是体用生克的一项依据，不代表最终吉凶结论。</p>
+ <p class="mute">错卦 ${full(A.cuo)}（可作对照观察）· 综卦 ${full(A.zong)}（可作换位观察）</p></section>
+ <div class="row"><button data-act="save">保存到记录</button><button data-go="cast">重新起卦</button><span id="savemsg" class="mute" role="status"></span></div>`;
+}
+const chatHTML=()=>S.chat.map((m,i)=>i===0?'':`<p class="ai ${m.role==='user'?'mute':''}">${m.role==='user'?'你问：':''}${esc(m.show??m.content)}</p>`).join('');
+function context(){const c=S.res,A=analyze(c),{ben,hu,bian}=A;
+ return `你是一位耐心的梅花易数老师，求占者是初学者。请用简体中文解卦，纯文本，不用 Markdown 符号。依次写：1 卦图意象（用文字描绘有人物、动物的画面）；2 卦辞与动爻辞及白话；3 体用生克分析（教他怎么推）；4 针对所问之事的判断与应期；5 实际建议。语气平实，不恐吓，不打包票；涉及健康、法律、投资时提醒找专业人士。
+所问类别：${c.matter}
+所问之事：${c.q||'未说明'}
+起卦：${c.method}；${c.steps.join('；')}
+本卦 ${full(ben)}（卦辞：${ben.ci}），动爻 ${yaoName(ben,c.mv-1)}：${ben.yao[c.mv-1]}
+互卦 ${full(hu)}；变卦 ${full(bian)}（卦辞：${bian.ci}）
+体卦 ${T[A.ti].n}${A.tel}，用卦 ${T[A.yong].n}${T[A.yong].el}，${REL[A.r.yong][0]}；变卦对体：${relName(A.r.bian,'变卦')}。关系说明：${REL[A.r.yong][1]} `}
+async function runAI(){
+ if(!sample||busy&&!busy.signal.aborted)return;
+ const extra=$('#ask').value.trim(),first=!S.chat.length;
+ if(!first&&!extra){$('#aimsg').textContent='请先写下要追问的内容。';return}
+ const chat=S.chat,msg={role:'user',content:first?context()+(extra?'\n补充：'+extra:''):extra};
+ const ans={role:'assistant',content:'思考中……'};chat.push(msg,ans);$('#ask').value='';
+ const paint=()=>{const e=$('#chat');if(e&&S.chat===chat)e.innerHTML=chatHTML()};paint();
+ const ctl=busy=new AbortController();$('#aimsg').textContent='正在解卦，可能要等一分钟左右。';
+ try{const res=await sample(chat.slice(0,-1).map(m=>({role:m.role,content:m.content})),{signal:ctl.signal,cache:false,modelTier:tier,onText:({text})=>{ans.content=text;paint()}});ans.content=res.text;paint();if(S.chat===chat&&$('#aimsg'))$('#aimsg').textContent=''}
+ catch(e){if(e.text){ans.content=e.text}else chat.splice(-2,2);paint();const el=$('#aimsg');if(el&&S.chat===chat)el.textContent=ctl.signal.aborted?'已停止。':aiError(e)}
+ if(busy===ctl)busy=null;
+}
+
+function pageLearn(){return pageIntro()+`<section class="box"><h2>六十四卦</h2><input id="find" placeholder="搜卦名或象，如：泰、水火" value="${esc(S.find)}" aria-label="搜索卦"><div class="grid64" id="g64">${grid()}</div></section>
+ <section class="box" id="detail">${detail()}</section>${quizBox()}`}
+const grid=()=>H.filter(h=>!S.find||full(h).includes(S.find)).map(h=>`<button data-sel="${h.n}" aria-pressed="${S.sel===h.n}"><b>${h.name}</b><span class="mute">${h.n} ${T[h.up].s}${T[h.lo].s}</span></button>`).join('')||'<p>没有匹配的卦。</p>';
+function detail(){const h=H[S.sel-1];return `<div class="row">${draw(h)}<div><h2>第${h.n}卦 ${full(h)}</h2><p class="mute">上${T[h.up].n}（${T[h.up].x}，${T[h.up].el}） 下${T[h.lo].n}（${T[h.lo].x}，${T[h.lo].el}）</p></div></div>
+ <p><b>卦辞：</b>${h.ci}</p><p><b>大象：</b>${h.xiang}</p>${topics(h)}<h3>爻辞（自下而上）</h3><table>${h.yao.map((y,i)=>`<tr><th>${i<6?yaoName(h,i):h.n===1?'用九':'用六'}</th><td>${y}</td></tr>`).join('')}</table>${scene(h)}
+ <div class="row"><button data-sel="${h.n>1?h.n-1:64}" data-scroll>上一卦</button><button data-sel="${h.n<64?h.n+1:1}" data-scroll>下一卦</button></div>`}
+function pageIntro(){return `<section class="box"><h2>新手入门</h2>
+ <details open><summary>五步看懂一卦</summary><ol><li>起卦：得上卦、下卦、动爻。</li><li>排三卦：本卦看起因，互卦（二三四爻、三四五爻）看过程，动爻阴阳翻转得变卦看结果。</li><li>分体用：有动爻的经卦是用（事），另一个是体（我）。</li><li>看体用：记录用生体、比和、体克用、体生用、用克体等关系，先说明其象意，不将某一种关系直接等同最终吉凶。</li><li>参爻辞与外应：读动爻爻辞，结合当时所见所闻。</li></ol></details>
+ <details><summary>八卦万物类象</summary><div class="scroll"><table><tr><th>数·卦</th><th>象</th><th>五行·方位</th><th>人物</th><th>动物器物</th></tr>${T.slice(1).map((t,i)=>`<tr><th>${i+1} ${t.s}${t.n}</th><td>${t.x}·${t.xing}</td><td>${t.el}·${t.dir}</td><td>${t.ren}</td><td>${t.wu}</td></tr>`).join('')}</table></div><p class="mute">口诀：乾三连，坤六断，震仰盂，艮覆碗，离中虚，坎中满，兑上缺，巽下断。</p></details>
+ <details><summary>五行生克与卦气旺衰</summary><p>相生：金生水，水生木，木生火，火生土，土生金。<br>相克：金克木，木克土，土克水，水克火，火克金。<br>震巽木旺于春；离火旺于夏；乾兑金旺于秋；坎水旺于冬；坤艮土旺于辰戌丑未月。</p></details>
+ <details><summary>时辰与地支数</summary><p>子1(23–1时) 丑2(1–3) 寅3(3–5) 卯4(5–7) 辰5(7–9) 巳6(9–11) 午7(11–13) 未8(13–15) 申9(15–17) 酉10(17–19) 戌11(19–21) 亥12(21–23)</p></details></section>`}
+function quizBox(){const q=S.quiz;return `<section class="box" id="quiz"><h2>认卦练习</h2>${q?`<div class="row">${draw(H[q.a-1])}<div class="chips">${q.o.map(n=>`<button data-ans="${n}">${H[n-1].name}</button>`).join('')}</div></div><p role="status">${q.msg||'这是哪一卦？'}</p>`:''}<div><button data-act="quiz">${q?'下一题':'开始练习'}</button></div></section>`}
+function newQuiz(){const o=new Set();while(o.size<4)o.add(1+Math.floor(Math.random()*64));const a=[...o];S.quiz={a:a[Math.floor(Math.random()*4)],o:a};$('#quiz').outerHTML=quizBox()}
+
+// [名, 上, 下, 动, 月, 起卦, 断与应验, 要点, 类别]
+const CASES=[
+['观梅占',2,3,1,12,'辰年十二月十七日申时，见两雀争梅枝坠地。年5+月12+日17=34得兑；加申时9=43得离；43除6余1。','断次日晚有女子折花，园丁不知而逐之，女子惊坠伤股。后果应验。兑金为体，离火克之；兑为少女；互巽木复生离火，克体之势盛；变艮土生兑金，故伤而不至于死。','时间起卦；体用、互变与类象合参。','综合'],
+['牡丹占',1,5,5,3,'巳年三月十六日卯时观牡丹。年6+月3+日16=25得乾；加卯时4=29得巽；29除6余5。','断次日午时花为马所践毁。后有贵官观花，群马相啮践毁花丛。巽木为体，乾金克之，互卦又重乾；乾为马，离明在午。','同一事象，克体之卦的类象指出“被什么所伤”。','综合'],
+['邻夜扣门借物占',1,5,4,10,'冬夜酉时，邻人先扣门一声，又扣五声，称要借物。一声乾为上，五声巽为下；1+5+酉时10=16除6余4。','所借何物？乾金短、巽木长，是金短木长之器。其子猜锄，邵子说冬夜当借斧劈柴。果然借斧。','占断要合乎情理，不可只拘卦象。','综合'],
+['今日动静占',8,5,1,0,'客问“今日动静如何”。以声调起卦：“今日动”声调数合8得坤为上，“静如何”合5得巽为下；8+5=13除6余1。','得地风升，初爻动。断有人相请，酒食不丰。至晚果然。坤土为体，互震兑为东西席，坤为黍稷。','字占四字以上按平仄声调数。','综合'],
+['西林寺牌额占',7,8,3,0,'见西林寺匾额“林”字无两钩。以“西”七画为艮（上），“林”八画为坤（下）；7+8=15除6余3。','得山地剥。剥为群阴剥阳，寺为纯阳之人所居，主有阴人之祸。问僧果然；劝其补上钩画，寺乃安。','字占用笔画；卦义本身也能直接用。','家宅'],
+['老人有忧色占',1,5,4,0,'己丑日卯时，见一老人往东南行，面有忧色。老人属乾为上，东南巽为下；1+5+卯时4=10除6余4。','得天风姤九四“包无鱼，起凶”。断五日内慎食鱼骨。老人赴席食鱼，果被鱼骨所伤。乾金体，巽木用，卦本非大凶，而爻辞凶。','后天起卦要兼看《周易》爻辞。','疾病健康'],
+['少年有喜色占',7,3,5,0,'壬申日午时，见少年从南方来，面有喜色。少男艮为上，南方离为下；7+3+午时7=17除6余5。','得山火贲六五“贲于丘园，束帛戋戋，吝，终吉”。断十七日内有聘币之喜。后果定亲。离火生艮土，用生体。','用生体为喜，爻辞指明喜事种类。','婚恋'],
+['牛哀鸣占',8,6,3,0,'癸卯日午时，闻北方牛鸣极悲。坤为牛作上卦，北方坎为下卦；8+6+午时7=21除6余3。','得地水师六三“师或舆尸，凶”。断此牛二十一日内必遭屠宰。后果然。体卦为坤，变升，互坤震，无生意。','动物端法：物象为上，方位为下。','综合']];
+function pageCase(){return `<p>《梅花易数》经典占例（白话整理，非原文）。点“排盘”可看完整三卦与体用。</p>`+CASES.map((c,i)=>{const h=find(c[1],c[2]);return `<section class="box"><div class="row">${draw(h,c[3])}<div><h2>${c[0]}</h2><p class="mute">${full(h)} · ${yaoName(h,c[3]-1)}动</p></div></div><p><b>起卦：</b>${c[5]}</p><details><summary>先自己断一断，再看原解</summary><p>${c[6]}</p><p class="mute">学习要点：${c[7]}</p></details><div><button data-case="${i}">排盘</button></div></section>`}).join('')}
+
+function pageLog(){const R=S.records;return `<p class="mute">记录占事和后来的实际结果，是学梅花易数最快的办法。${db?'记录保存在你的账户中，仅你可见。':'记录只保存在这台设备的浏览器里。'}</p>`+(R.length?R.map(x=>{const c=x.c,h=find(c.up,c.lo);return `<section class="box"><div class="row">${draw(h,c.mv)}<div style="min-width:0;flex:1"><h3>${esc(c.q)||'（未写所问）'}</h3><p class="mute">${full(h)} · ${esc(c.matter)} · ${new Date(c.t).toLocaleString('zh-CN')}</p></div></div>
+ ${x.ai?`<details><summary>当时的 AI 解卦</summary><p class="ai">${esc(x.ai)}</p></details>`:''}<label>应验笔记<textarea id="note-${esc(x.id)}" maxlength="1000">${esc(x.note)}</textarea></label><div class="row"><button data-rec="${esc(x.id)}">打开排盘</button><button data-note="${esc(x.id)}">保存笔记</button><button data-del="${esc(x.id)}">删除</button></div></section>`}).join(''):'<section class="box"><p>还没有记录。起卦后在结果页底部点“保存到记录”。</p></section>')}
+
+const TABS={cast:'起卦',gua:'解卦',learn:'研习',case:'占例',log:'记录'};
+function render(){$('#nav').innerHTML=Object.entries(TABS).map(([k,t])=>`<button data-go="${k}" aria-pressed="${S.tab===k}">${t}</button>`).join('');
+ $('#main').innerHTML={cast:pageCast,gua:pageGua,learn:pageLearn,case:pageCase,log:pageLog}[S.tab]()}
+function go(t){S.tab=t;try{history.replaceState(null,'','#'+t)}catch(e){}render();window.scrollTo(0,0)}
+function openCase(c){S.res=c;S.chat=[];busy?.abort();go('gua')}
+
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.go)go(d.go);
+ else if(d.matter){S.matter=d.matter;document.querySelectorAll('[data-matter]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.matter===d.matter))}
+ else if(d.method){S.method=d.method;render()}
+ else if(d.open){S.sel=+d.open;go('learn');$('#detail').scrollIntoView()}
+ else if(d.sel){S.sel=+d.sel;$('#detail').innerHTML=detail();$('#g64').innerHTML=grid();$('#detail').scrollIntoView()}
+ else if(d.ans){const q=S.quiz,h=H[q.a-1];q.msg=+d.ans===q.a?`答对了：${full(h)}。${h.da}`:`不对，再想想。提示：上${T[h.up].x}下${T[h.lo].x}。`;$('#quiz').outerHTML=quizBox()}
+ else if(d.case){const c=CASES[+d.case];openCase({up:c[1],lo:c[2],mv:c[3],month:c[4]||undefined,steps:[c[5]],method:'占例：'+c[0],q:'',matter:c[8],t:Date.now(),id:'r'+Date.now()})}
+ else if(d.rec){const x=S.records.find(r=>r.id===d.rec);if(x){openCase(x.c);}}
+ else if(d.note){const x=S.records.find(r=>r.id===d.note),ok=await saveRec({...x,note:$('#note-'+d.note).value});b.textContent=ok?'已保存':'保存失败，请重试'}
+ else if(d.del){if(d.sure)delRec(d.del);else{b.dataset.sure=1;b.textContent='再点一次确认删除'}}
+ else if(d.act==='cast')doCast();
+ else if(d.act==='quiz')newQuiz();
+ else if(d.act==='apisave'){api={key:$('#apikey').value.trim(),url:$('#apiurl').value.trim(),model:$('#apimodel').value.trim()};store.cfg[store.pick]=api;S.chat=[];const kept=keep(),ok=api.key&&api.url&&api.model;sample=ok?ownAsk:null;render();$('#aimsg').textContent=!ok?'密钥、接口地址、模型名都要填，AI 未启用。':kept?'已保存，可以点“请 AI 解卦”。':'本次可用，但浏览器没能保存密钥。'}
+ else if(d.act==='ai')runAI();
+ else if(d.act==='stop')busy?.abort();
+ else if(d.act==='copy'){const t=context()+'\n'+$('#ask').value;try{await navigator.clipboard.writeText(t);$('#aimsg').textContent='已复制，粘贴到任意 AI 对话即可。'}catch(_){const p=$('#promptbox');p.hidden=false;p.value=t;p.select();$('#aimsg').textContent='请手动复制下面的文字。'}}
+ else if(d.act==='save'){const old=S.records.find(r=>r.id===S.res.id);const ai=S.chat.filter(m=>m.role==='assistant').map(m=>m.content).join('\n\n').slice(0,20000);const ok=await saveRec({id:S.res.id,t:S.res.t,c:JSON.parse(JSON.stringify(S.res)),ai,note:old?.note||''});const el=$('#savemsg');if(el)el.textContent=ok?'已保存，可在“记录”里补写应验结果。':'保存失败，请稍后再试。'}
+});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='tier')tier=t.value;
+ else if(t.id==='apipick'){busy?.abort();store.pick=t.value;S.chat=[];api=conf(store.pick);keep();sample=api.key?ownAsk:null;render();const d=$('#apikey').closest('details');d.open=true}});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='q')S.q=t.value;else if(t.id==='txt')wordFields();else if(t.id==='find'){S.find=t.value.trim();$('#g64').innerHTML=grid()}
+ else if(t.id==='dt'&&t.value){const d=new Date(t.value),L=lunar(d);$('#hz').value=hourNum(d.getHours());if(L){$('#yz').value=L.yz;$('#lm').value=L.m;$('#ld').value=L.d}}});
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TABS[h]&&h!==S.tab){S.tab=h;render()}});
+if(TABS[location.hash.slice(1)])S.tab=location.hash.slice(1);
+render();
+</script>
