@@ -294,7 +294,7 @@ function pageGua(){
  const A=analyze(c),{ben,hu,bian,r}=A,t=T[A.ti],y=T[A.yong],mi=c.mv-1;
  return `<section class="box">${c.q?`<p><b>所问：</b>${esc(c.q)}</p>`:''}<p class="mute">${esc(c.method)}${c.word?'「'+esc(c.word)+'」':''} · ${new Date(c.t).toLocaleString('zh-CN')} · 占${esc(c.matter)}</p>
  <div class="three">${guaBtn(ben,'本卦 · 起因',c.mv)}${guaBtn(hu,'互卦 · 过程')}${guaBtn(bian,'变卦 · 结果',c.mv)}</div>
- <p class="verdict">卦象判断</p><p>不以分数或单一五行关系机械定吉凶。先看本卦卦辞与动爻，再结合体用、互卦所示过程、变卦所示变化，并联系所问之事作出判断。</p>
+ <p class="verdict">吉凶判断依据</p><ul><li>本卦：${ben.name}，卦辞“${esc(ben.ci)}”。</li><li>动爻：${yaoName(ben,mi)}，“${esc(ben.yao[mi])}”。</li><li>互卦：${full(hu)}，观察事情过程。</li><li>变卦：${full(bian)}，观察变化趋向。</li></ul><p class="mute">本页列出原始依据与体用关系，不生成分数。最终吉凶须结合具体所问作出有依据的判断，可使用下方 AI 解卦。</p>
  <details><summary>起卦算法</summary><ul>${c.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></details></section>
  <section class="box"><h2>体用分析</h2><p>动爻在${c.mv<=3?'下':'上'}卦，故<b>体卦为${t.n}（${A.tel}）</b>代表自己，<b>用卦为${y.n}（${y.el}）</b>代表所问之事。</p>
  <div class="scroll"><table><tr><th>观察位置</th><th>卦象</th><th>与体卦的五行关系</th><th>关系说明</th></tr>
@@ -312,14 +312,44 @@ function pageGua(){
  <div class="row"><button data-act="save">保存到记录</button><button data-go="cast">重新起卦</button><span id="savemsg" class="mute" role="status"></span></div>`;
 }
 const chatHTML=()=>S.chat.map((m,i)=>i===0?'':`<p class="ai ${m.role==='user'?'mute':''}">${m.role==='user'?'你问：':''}${esc(m.show??m.content)}</p>`).join('');
-function context(){const c=S.res,A=analyze(c),{ben,hu,bian}=A;
- return `你是一位耐心的梅花易数老师，求占者是初学者。请用简体中文解卦，纯文本，不用 Markdown 符号。依次写：1 卦图意象（用文字描绘有人物、动物的画面）；2 卦辞与动爻辞及白话；3 体用生克分析（教他怎么推）；4 针对所问之事的判断与应期；5 实际建议。语气平实，不恐吓，不打包票；涉及健康、法律、投资时提醒找专业人士。
-所问类别：${c.matter}
-所问之事：${c.q||'未说明'}
-起卦：${c.method}；${c.steps.join('；')}
-本卦 ${full(ben)}（卦辞：${ben.ci}），动爻 ${yaoName(ben,c.mv-1)}：${ben.yao[c.mv-1]}
-互卦 ${full(hu)}；变卦 ${full(bian)}（卦辞：${bian.ci}）
-体卦 ${T[A.ti].n}${A.tel}，用卦 ${T[A.yong].n}${T[A.yong].el}，${REL[A.r.yong][0]}；变卦对体：${relName(A.r.bian,'变卦')}。关系说明：${REL[A.r.yong]?.[1]||'关系说明待补充。'} `}
+function context(){
+ const c=S.res,A=analyze(c),{ben,hu,bian}=A;
+ const relation=(label,key,hex)=>`${label}：${full(hex)}（${T[hex.up].el}/${T[hex.lo].el}），${REL[key][0]}；${REL[key][1]}`;
+ const yaoText=ben.yao.slice(0,6).map((line,i)=>`${yaoName(ben,i)}：${line}`).join('\n');
+ return `你是一位严谨、耐心的梅花易数老师。请用简体中文分析，面向初学者，逐项列出依据。
+最重要的规则：
+1. 绝对不要计算吉凶分数、权重、概率或综合等级，不得发明打分模型。
+2. 必须分开写“体用关系”和“卦象吉凶判断”，二者不能混为一谈。
+3. 不能仅凭“用克体”等单一五行关系直接断定最终吉凶。结合本卦卦辞、动爻辞、互卦、变卦、体用及占问情境；不同证据冲突时明确指出。
+4. 原文、传统规则、你的推断要分清。不要伪造古籍原句、出处、应期或事件细节；资料不足就明确说不足。
+5. 若是猜物、辨物问题，结合八卦类象、体用、互卦和变卦，分别提出材质、形状、颜色、用途等可能性，并说明依据与不确定性。
+6. 不恐吓、不打包票；健康、法律、投资等重大事项提醒用户寻求专业意见，不用占断替代现实判断。
+请按以下结构回答：
+一、起卦复核：复述起卦方法、上下卦、动爻和计算过程，指出输入或算法信息是否不足。
+二、体用关系：明确体卦代表主体、用卦代表所问之事；分别解释用卦、下互、上互、变卦与体的五行关系。只陈述关系和传统象意，不做分数运算。
+三、卦象吉凶：先解本卦卦义，再解动爻爻辞；再结合互卦所示过程、变卦所示变化，以及类象判断。明确给出“偏吉、偏凶、吉凶交杂或暂无法判断”中最符合证据的结论，并逐条解释理由；若证据不足，不能勉强给结论。
+四、对应所问之事：围绕用户的具体问题作答，不要泛泛讲卦；说明哪些是古书传统断法，哪些是你结合情境的推演。
+五、应期与建议：只有存在明确依据时才谈时间，不要随意报具体日期；给出可执行的现实建议。
+占问类别：${c.matter}
+具体问题：${c.q||'未说明'}
+起卦方法：${c.method}
+起卦过程：${c.steps.join('；')}
+本卦：${full(ben)}。卦辞：${ben.ci}
+大象：${ben.xiang}
+六爻自下而上：
+${yaoText}
+动爻：${yaoName(ben,c.mv-1)}（第${c.mv}爻）：${ben.yao[c.mv-1]}
+互卦：${full(hu)}；卦辞：${hu.ci}；大象：${hu.xiang}
+变卦：${full(bian)}；卦辞：${bian.ci}；大象：${bian.xiang}
+错卦：${full(A.cuo)}；综卦：${full(A.zong)}
+体卦：${T[A.ti].n}，五行${T[A.ti].el}
+用卦：${T[A.yong].n}，五行${T[A.yong].el}
+${relation('用卦',A.r.yong,find(A.yong===A.ti?A.ti:A.yong,A.yong===A.ti?A.ti:A.yong)||ben)}
+下互与体：${REL[A.r.hu1][0]}；${REL[A.r.hu1][1]}
+上互与体：${REL[A.r.hu2][0]}；${REL[A.r.hu2][1]}
+变卦对体：${REL[A.r.bian][0]}；${REL[A.r.bian][1]}
+`;
+}
 async function runAI(){
  if(!sample||busy&&!busy.signal.aborted)return;
  const extra=$('#ask').value.trim(),first=!S.chat.length;
