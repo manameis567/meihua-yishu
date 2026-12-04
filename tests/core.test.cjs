@@ -82,6 +82,10 @@ for (let upper = 1; upper <= 8; upper++) {
     for (let movingLine = 1; movingLine <= 6; movingLine++) {
       const result = analyze(cast(upper, lower, movingLine, {}));
       assert.ok(result.ben && result.hu && result.bian && result.cuo && result.zong);
+      const mutualSource = result.ben.n === 1 || result.ben.n === 2 ? bitsOf(result.bian) : bitsOf(result.ben);
+      const expectedMutualBits = mutualSource.slice(1, 4) + mutualSource.slice(2, 5);
+      const expectedMutual = H.find(h => bitsOf(h) === expectedMutualBits);
+      assert.equal(result.hu.name, expectedMutual.name, "mutual hexagram rule for " + upper + "/" + lower + "/" + movingLine);
       for (const key of ["yong", "hu1", "hu2", "bian"]) {
         assert.ok(["ys", "he", "tk", "ts", "yk"].includes(result.r[key]), "invalid relation " + key);
       }
