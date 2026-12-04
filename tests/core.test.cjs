@@ -38,6 +38,9 @@ const expectedCases = {
   "鸡悲鸣占": ["小畜", "睽", "乾", 1, 5]
 };
 assert.equal(cases.length, Object.keys(expectedCases).length, "all registered classical cases must be covered");
+assert.equal(cases.find(item => item[0] === "今日动静占")[9], "今日动静如何", "the original six-character text must accompany the built-in case");
+assert.equal(cases.find(item => item[0] === "西林寺牌额占")[9], "西林", "the original two-character inscription must accompany the built-in case");
+assert.ok(html.includes("word:c[9]||''"), "opening a case must preserve its original text for AI analysis");
 const oldManCase = cases.find(item => item[0] === "老人有忧色占");
 assert.ok(oldManCase[6].includes("谨慎出入"), "the old-man case must preserve the original warning");
 assert.ok(oldManCase[6].includes("巽木为体"), "the old-man case must preserve the correct body/use assignment");
