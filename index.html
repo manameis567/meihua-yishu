@@ -292,7 +292,7 @@ function pageCast(){return `<section class="box"><h2>一、所问何事</h2>
 
 const guaBtn=(h,label,mv)=>`<button class="gua" data-open="${h.n}"><span class="mute">${label}</span>${draw(h,mv)}<b class="serif">${full(h)}</b></button>`;
 const topics=h=>`<p class="mute">现代整理｜以下是学习辅助与情境类象参考，非《周易》经传原文，也不是固定吉凶断语。</p><table><tr><th>现代卦意</th><td>${h.da}</td></tr><tr><th>事业类象</th><td>${h.work}</td></tr><tr><th>财运类象</th><td>${h.money}</td></tr><tr><th>婚恋类象</th><td>${h.love}</td></tr><tr><th>家庭类象</th><td>${h.home}</td></tr></table>`;
-const sourceNotice=()=>`<p class="mute">文本说明：卦辞、大象与爻辞目前按通行文本整理，逐条版本校勘尚未完成；请勿将其视为已完成底本校勘的定本。可对照<a href="https://zh.wikisource.org/zh-hans/梅花易数/卷一" target="_blank" rel="noopener">《梅花易数》卷一在线转录</a>。古籍原图未核验前不以程序绘图替代。</p>`;
+const sourceNotice=()=>`<p class="mute">文本说明：卦辞、大象与爻辞目前按通行文本整理，逐条版本校勘尚未完成；请勿将其视为已完成底本校勘的定本。可对照<a href="https://zh.wikisource.org/zh-hans/梅花易数/卷一" target="_blank" rel="noopener">卷一</a>、<a href="https://zh.wikisource.org/zh-hans/梅花易数/卷二" target="_blank" rel="noopener">卷二</a>在线转录及<a href="./docs/source-register.md" target="_blank" rel="noopener">项目来源登记</a>。古籍原图未核验前不以程序绘图替代。</p>`;
 
 function pageGua(){
  const c=S.res;if(!c)return `<section class="box"><p>还没有起卦。</p><div><button class="go" data-go="cast">去起卦</button></div></section>`;
