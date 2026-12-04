@@ -12,8 +12,8 @@ for (const [index, source] of scripts.entries()) {
 const core = scripts[1].split("// ---------- 状态与存储 ----------")[0];
 const context = { console };
 vm.createContext(context);
-vm.runInContext(core + "\nglobalThis.__core = { H, T, cast, analyze, yaoName, REL, bitsOf, numMoveSum };", context);
-const { H, cast, analyze, yaoName, REL, bitsOf, numMoveSum } = context.__core;
+vm.runInContext(core + "\nglobalThis.__core = { H, T, cast, analyze, yaoName, REL, bitsOf, numMoveSum, wordMoveSum, validWordParts };", context);
+const { H, cast, analyze, yaoName, REL, bitsOf, numMoveSum, wordMoveSum, validWordParts } = context.__core;
 
 assert.equal(H.length, 64, "all 64 hexagrams must be present");
 assert.equal(new Set(H.map(h => h.up + "," + h.lo)).size, 64, "hexagram trigram pairs must be unique");
@@ -52,6 +52,10 @@ for (let upper = 1; upper <= 8; upper++) {
 assert.equal(numMoveSum(7, 0, 9, true), 16, "one-number method must use the hour only once");
 assert.equal(numMoveSum(7, 5, 9, true), 21, "two-number method optionally adds the hour");
 assert.equal(numMoveSum(7, 5, 9, false), 12, "two-number method can omit the hour");
+assert.equal(wordMoveSum(7, 5, 9), 12, "character divination moving line uses only the two trigram values");
+assert.equal(validWordParts(1, 0, 1), true, "a one-character word may have no stroke on one side");
+assert.equal(validWordParts(1, 0, 0), false, "a one-character word must contain at least one stroke");
+assert.equal(validWordParts(2, 0, 3), false, "multi-character groups must both contain values");
 
 const guanmei = analyze(cast(2, 3, 1, {}));
 assert.equal(guanmei.ben.name, "革");
