@@ -314,7 +314,6 @@ function pageGua(){
 const chatHTML=()=>S.chat.map((m,i)=>i===0?'':`<p class="ai ${m.role==='user'?'mute':''}">${m.role==='user'?'你问：':''}${esc(m.show??m.content)}</p>`).join('');
 function context(){
  const c=S.res,A=analyze(c),{ben,hu,bian}=A;
- const relation=(label,key,hex)=>`${label}：${full(hex)}（${T[hex.up].el}/${T[hex.lo].el}），${REL[key][0]}；${REL[key][1]}`;
  const yaoText=ben.yao.slice(0,6).map((line,i)=>`${yaoName(ben,i)}：${line}`).join('\n');
  return `你是一位严谨、耐心的梅花易数老师。请用简体中文分析，面向初学者，逐项列出依据。
 最重要的规则：
@@ -344,7 +343,7 @@ ${yaoText}
 错卦：${full(A.cuo)}；综卦：${full(A.zong)}
 体卦：${T[A.ti].n}，五行${T[A.ti].el}
 用卦：${T[A.yong].n}，五行${T[A.yong].el}
-${relation('用卦',A.r.yong,find(A.yong===A.ti?A.ti:A.yong,A.yong===A.ti?A.ti:A.yong)||ben)}
+用卦与体：${REL[A.r.yong][0]}；${REL[A.r.yong][1]}
 下互与体：${REL[A.r.hu1][0]}；${REL[A.r.hu1][1]}
 上互与体：${REL[A.r.hu2][0]}；${REL[A.r.hu2][1]}
 变卦对体：${REL[A.r.bian][0]}；${REL[A.r.bian][1]}
