@@ -1,0 +1,55 @@
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+const assert = require("node:assert/strict");
+
+const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+const scripts = [...html.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/g)].map(m => m[1]);
+assert.equal(scripts.length, 2, "expected the CDN tag and one application script");
+const core = scripts[1].split("// ---------- 状态与存储 ----------")[0];
+const context = { console };
+vm.createContext(context);
+vm.runInContext(core + "\\nglobalThis.__core = { H, T, cast, analyze, yaoName, REL };", context);
+const { H, cast, analyze, yaoName, REL } = context.__core;
+
+assert.equal(H.length, 64, "all 64 hexagrams must be present");
+assert.equal(new Set(H.map(h => h.up + "," + h.lo)).size, 64, "hexagram trigram pairs must be unique");
+for (const h of H) {
+  assert.ok(h.yao.length === 6 || ((h.n === 1 || h.n === 2) && h.yao.length === 7), "invalid line count in " + h.name);
+  assert.ok(h.ci && h.xiang && h.da, "missing core text in " + h.name);
+}
+assert.equal(yaoName(H[0], 6), "用九", "乾卦 special line must be named 用九");
+assert.equal(yaoName(H[1], 6), "用六", "坤卦 special line must be named 用六");
+for (const key of ["ys", "he", "tk", "ts", "yk"]) {
+  assert.equal(REL[key].length, 2, "relationship label and explanation required for " + key);
+  assert.ok(REL[key][0] && REL[key][1], "empty relationship explanation for " + key);
+}
+
+let combinations = 0;
+for (let upper = 1; upper <= 8; upper++) {
+  for (let lower = 1; lower <= 8; lower++) {
+    for (let movingLine = 1; movingLine <= 6; movingLine++) {
+      const result = analyze(cast(upper, lower, movingLine, {}));
+      assert.ok(result.ben && result.hu && result.bian && result.cuo && result.zong);
+      for (const key of ["yong", "hu1", "hu2", "bian"]) {
+        assert.ok(["ys", "he", "tk", "ts", "yk"].includes(result.r[key]), "invalid relation " + key);
+      }
+      if (movingLine <= 3) {
+        assert.equal(result.ti, upper, "lower moving line: upper trigram is body");
+        assert.equal(result.yong, lower, "lower moving line: lower trigram is use");
+      } else {
+        assert.equal(result.ti, lower, "upper moving line: lower trigram is body");
+        assert.equal(result.yong, upper, "upper moving line: upper trigram is use");
+      }
+      combinations++;
+    }
+  }
+}
+const guanmei = analyze(cast(2, 3, 1, {}));
+assert.equal(guanmei.ben.name, "革");
+assert.equal(guanmei.hu.name, "姤");
+assert.equal(guanmei.bian.name, "咸");
+assert.equal(guanmei.ti, 2, "观梅占: 兑为体");
+assert.equal(guanmei.yong, 3, "观梅占: 离为用");
+assert.equal(guanmei.r.yong, "yk", "火克金");
+console.log("PASS: 64 hexagrams; " + combinations + " cast combinations; 观梅占 regression; 体用 and 用九/用六 labels.");
