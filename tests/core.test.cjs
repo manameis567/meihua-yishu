@@ -15,9 +15,9 @@ vm.createContext(context);
 vm.runInContext(core + "\nglobalThis.__core = { H, T, cast, analyze, yaoName, REL, bitsOf, numMoveSum, wordMoveSum, validWordParts, splitWordValues };", context);
 const { H, cast, analyze, yaoName, REL, bitsOf, numMoveSum, wordMoveSum, validWordParts, splitWordValues } = context.__core;
 const caseStart = scripts[1].indexOf("const CASES=[");
-const caseEnd = scripts[1].indexOf("\\nfunction pageCase", caseStart);
+const caseEnd = scripts[1].indexOf("\nfunction pageCase", caseStart);
 assert.ok(caseStart >= 0 && caseEnd > caseStart, "built-in classical case list must be extractable");
-vm.runInContext(scripts[1].slice(caseStart, caseEnd) + "\\nglobalThis.__cases = CASES;", context);
+vm.runInContext(scripts[1].slice(caseStart, caseEnd) + "\nglobalThis.__cases = CASES;", context);
 const cases = context.__cases;
 const expectedCases = {
   "观梅占": ["革", "姤", "咸", 2, 3],
