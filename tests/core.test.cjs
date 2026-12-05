@@ -38,6 +38,25 @@ const expectedCases = {
   "鸡悲鸣占": ["小畜", "睽", "乾", 1, 5]
 };
 assert.equal(cases.length, Object.keys(expectedCases).length, "all registered classical cases must be covered");
+const expectedCaseArithmetic = {
+  "观梅占": [34, 43, 43, 2, 3, 1],
+  "牡丹占": [25, 29, 29, 1, 5, 5],
+  "邻夜扣门借物占": [1, 5, 16, 1, 5, 4],
+  "今日动静占": [8, 5, 13, 8, 5, 1],
+  "西林寺牌额占": [7, 8, 15, 7, 8, 3],
+  "老人有忧色占": [1, 5, 10, 1, 5, 4],
+  "少年有喜色占": [7, 3, 17, 7, 3, 5],
+  "牛哀鸣占": [8, 6, 21, 8, 6, 3],
+  "鸡悲鸣占": [5, 1, 10, 5, 1, 4]
+};
+for (const item of cases) {
+  const [upTotal, lowerTotal, movingTotal, up, lower, moving] = expectedCaseArithmetic[item[0]];
+  assert.ok(expectedCaseArithmetic[item[0]], "missing arithmetic audit for " + item[0]);
+  assert.deepEqual([item[1], item[2], item[3]], [up, lower, moving], item[0] + " raw cast inputs");
+  assert.equal(((upTotal - 1) % 8) + 1, up, item[0] + " upper trigram remainder");
+  assert.equal(((lowerTotal - 1) % 8) + 1, lower, item[0] + " lower trigram remainder");
+  assert.equal(((movingTotal - 1) % 6) + 1, moving, item[0] + " moving-line remainder");
+}
 assert.equal(cases.find(item => item[0] === "今日动静占")[9], "今日动静如何", "the original six-character text must accompany the built-in case");
 assert.equal(cases.find(item => item[0] === "西林寺牌额占")[9], "西林", "the original two-character inscription must accompany the built-in case");
 assert.ok(html.includes("word:c[9]||''"), "opening a case must preserve its original text for AI analysis");
