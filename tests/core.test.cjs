@@ -103,6 +103,16 @@ assert.ok(html.includes("体用与八卦类象"), "body/use analysis must explai
 assert.ok(html.includes("可能发生什么事：结合卦象作情境推测"), "body/use analysis must infer grounded possible event scenarios");
 assert.ok(html.includes("事情可能通过消息、交谈、协商"), "trigram guidance must include concrete scenario examples");
 assert.ok(html.includes("<h3>事业</h3>") && html.includes("<h3>财务</h3>") && html.includes("<h3>婚恋</h3>") && html.includes("<h3>家庭</h3>"), "the original four domains must each render as their own card, matching the newer classification sections");
+assert.ok(html.includes("const CATEGORY_DOMAIN_GUIDE="), "traditional domains must have trigram-specific detailed guidance");
+for (const domainField of ["work", "money", "love", "home"]) {
+  for (let trigram = 1; trigram <= 8; trigram++) {
+    assert.ok(html.includes(domainField+":"), "domain guide field "+domainField+" must exist");
+  }
+}
+assert.ok(html.includes("上卦 ${T[h.up].n}"), "each domain card must explain upper-trigram imagery");
+assert.ok(html.includes("下卦 ${T[h.lo].n}"), "each domain card must explain lower-trigram imagery");
+assert.ok(html.includes("本卦综合情境"), "each domain card must provide a combined reading");
+assert.ok(html.includes("互卦观察过程中的人事与环境"), "each domain card must explain how to combine base, mutual and changed hexagrams");
 assert.ok(!html.includes("<th>常见情境类象</th>"), "the old compact two-column category table must be removed");
 assert.ok(html.includes("<h3>天气</h3>"), "classification must include weather readings");
 assert.ok(html.includes("<h3>物品特征</h3>"), "classification must include item characteristics");
