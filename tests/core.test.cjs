@@ -12,8 +12,17 @@ for (const [index, source] of scripts.entries()) {
 const core = scripts[1].split("// ---------- 状态与存储 ----------")[0];
 const context = { console };
 vm.createContext(context);
-vm.runInContext(core + "\nglobalThis.__core = { H, T, TRIGRAM_GUIDE, cast, analyze, yaoName, REL, bitsOf, numMoveSum, wordMoveSum, validWordParts, splitWordValues, isWhole, yearBranch, hourNum, mod, lunar, lunarParts, relationText };", context);
-const { H, T, TRIGRAM_GUIDE, cast, analyze, yaoName, REL, bitsOf, numMoveSum, wordMoveSum, validWordParts, splitWordValues, isWhole, yearBranch, hourNum, mod, lunar, lunarParts, relationText } = context.__core;
+vm.runInContext(core + "\nglobalThis.__core = { H, T, TRIGRAM_GUIDE, CI_NOTES, guaciNote, cast, analyze, yaoName, REL, bitsOf, numMoveSum, wordMoveSum, validWordParts, splitWordValues, isWhole, yearBranch, hourNum, mod, lunar, lunarParts, relationText };", context);
+const { H, T, TRIGRAM_GUIDE, CI_NOTES, guaciNote, cast, analyze, yaoName, REL, bitsOf, numMoveSum, wordMoveSum, validWordParts, splitWordValues, isWhole, yearBranch, hourNum, mod, lunar, lunarParts, relationText } = context.__core;
+assert.equal(Object.keys(CI_NOTES).length, 64, "all 64 hexagrams must have a dedicated guaci note");
+for (const h of H) {
+  assert.ok(CI_NOTES[h.name], "missing guaci note for " + h.name);
+  assert.equal(guaciNote(h), CI_NOTES[h.name], "guaci note lookup for " + h.name);
+}
+const heng = H.find(h => h.name === "恒");
+assert.ok(guaciNote(heng).includes("持久之道") && guaciNote(heng).includes("守正"), "恒卦 note must explain continuity and correctness without reducing it to a lucky/unlucky label");
+assert.ok(html.includes("吉凶判断依据") && html.includes("guaciNote(ben)") && html.includes("guaciNote(hu)") && html.includes("guaciNote(bian)"), "judgment evidence must annotate ben, mutual and changed hexagram statements");
+assert.ok(html.includes("<h2>周易经文</h2>") && html.includes("<b>注：</b>\\${esc(guaciNote(ben))}"), "classic text section must visibly separate original text and modern note");
 const categoryStart = scripts[1].indexOf("const CATEGORY_SIGNS=");
 const categoryEnd = scripts[1].indexOf("\nconst sourceNotice=", categoryStart);
 assert.ok(categoryStart >= 0 && categoryEnd > categoryStart, "category interpretation helpers must be extractable");
