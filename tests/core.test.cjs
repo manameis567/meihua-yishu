@@ -12,8 +12,8 @@ for (const [index, source] of scripts.entries()) {
 const core = scripts[1].split("// ---------- 状态与存储 ----------")[0];
 const context = { console };
 vm.createContext(context);
-vm.runInContext(core + "\nglobalThis.__core = { H, T, cast, analyze, yaoName, REL, bitsOf, numMoveSum, wordMoveSum, validWordParts, splitWordValues, isWhole, yearBranch, hourNum, mod, lunar, lunarParts, relationText };", context);
-const { H, cast, analyze, yaoName, REL, bitsOf, numMoveSum, wordMoveSum, validWordParts, splitWordValues, isWhole, yearBranch, hourNum, mod, lunar, lunarParts, relationText } = context.__core;
+vm.runInContext(core + "\nglobalThis.__core = { H, T, TRIGRAM_GUIDE, cast, analyze, yaoName, REL, bitsOf, numMoveSum, wordMoveSum, validWordParts, splitWordValues, isWhole, yearBranch, hourNum, mod, lunar, lunarParts, relationText };", context);
+const { H, T, TRIGRAM_GUIDE, cast, analyze, yaoName, REL, bitsOf, numMoveSum, wordMoveSum, validWordParts, splitWordValues, isWhole, yearBranch, hourNum, mod, lunar, lunarParts, relationText } = context.__core;
 context.cnchar = { spell: c => ({ "一": "mā", "二": "má", "三": "mǎ", "四": "mà" })[c] };
 const toneStart = scripts[1].indexOf("function toneOf");
 const toneEnd = scripts[1].indexOf("\nconst strokeOf", toneStart);
@@ -85,6 +85,18 @@ for (const item of cases) {
 
 
 assert.equal(H.length, 64, "all 64 hexagrams must be present");
+assert.equal(Object.keys(TRIGRAM_GUIDE).length, 8, "all eight trigrams need interpretive guidance");
+for (let i = 1; i <= 8; i++) {
+  const guide = TRIGRAM_GUIDE[i];
+  for (const field of ["nature", "people", "objects", "action", "visual", "scene"]) {
+    assert.ok(guide[field], "trigram " + i + " must define " + field);
+  }
+}
+assert.ok(html.includes("图中画了什么"), "the hexagram illustration must explain its visible elements");
+assert.ok(html.includes("合起来表达什么"), "the hexagram illustration must explain the combined image");
+assert.ok(html.includes("体用与八卦类象"), "body/use analysis must explain trigram symbolism");
+assert.ok(html.includes("可能发生什么事：结合卦象作情境推测"), "body/use analysis must infer grounded possible event scenarios");
+assert.ok(html.includes("事情可能通过消息、交谈、协商"), "trigram guidance must include concrete scenario examples");
 assert.ok(html.includes("非《周易》经传原文"), "modern category interpretations must be labeled as non-classical text");
 assert.ok(html.includes("本卦 · 整体"), "the base hexagram must not be reduced to a simplistic cause label");
 assert.ok(html.includes("梅花易数/卷二"), "the app must expose the volume-two source for body/use rules");
