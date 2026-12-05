@@ -30,6 +30,18 @@ assert.ok(netlifyConfig.includes("font-src 'self' https://fonts.gstatic.com"), "
   });
 
   try {
+    const { safeEqual, createSessionToken, verifySessionToken } = await import("../netlify/lib/access-auth.mjs");
+    assert.equal(safeEqual("shared-passphrase", "shared-passphrase"), true);
+    assert.equal(safeEqual("shared-passphrase", "wrong-passphrase"), false);
+    assert.ok(netlifyConfig.includes('function = "access"') && netlifyConfig.includes('path = "/*"'), "all site routes must pass through the access edge function");
+    const sessionSecret = "a".repeat(64);
+    const expiry = Date.now() + 60_000;
+    const sessionToken = await createSessionToken(sessionSecret, expiry);
+    assert.equal(await verifySessionToken(sessionToken, sessionSecret), true, "valid signed sessions should be accepted");
+    assert.equal(await verifySessionToken(sessionToken, "b".repeat(64)), false, "sessions must be bound to the server secret");
+    assert.equal(await verifySessionToken(sessionToken + "x", sessionSecret), false, "tampered sessions must be rejected");
+    assert.equal(await verifySessionToken(await createSessionToken(sessionSecret, Date.now() - 1), sessionSecret), false, "expired sessions must be rejected");
+
     const previousPosthogToken=process.env.POSTHOG_PROJECT_TOKEN;
     delete process.env.POSTHOG_PROJECT_TOKEN;
     let analyticsResponse=await analyticsConfig(new Request("https://example.net/.netlify/functions/posthog-config",{headers:{host:"example.net",origin:"https://example.net"}}));

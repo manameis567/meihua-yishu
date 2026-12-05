@@ -5,6 +5,7 @@
 ## 当前版本
 
 - `index.html`：单页应用，保留起卦、六十四卦研习、案例、记录和 AI 辅助分析。
+- `netlify/edge-functions/access.ts`：全站共享密码门禁，保护静态页面、资源与后端函数。
 - 已移除吉凶评分、权重、阈值和综合分数等级。
 - 体用、互卦、变卦的五行关系分别展示其象意，不把单一关系直接等同最终吉凶。
 - 常规互卦按中间四爻取上下互；纯乾、纯坤按卷一“乾坤无互，互其变卦”先取变卦再取互卦。
@@ -31,7 +32,10 @@ npm test
    - `AI_MODEL`：服务商提供的准确模型 ID。
    - `AI_API_URL`：可选，默认 OpenAI 兼容的 Chat Completions 地址；使用其他兼容服务时填写完整 HTTPS 请求地址。
    - `POSTHOG_PROJECT_TOKEN`：可选，PostHog 欧盟云项目公开 token；只在用户同意匿名统计后使用。
-4. 保存环境变量并重新部署。
+   - `SITE_ACCESS_PASSWORD`：必填，朋友共用的网站访问密码，至少 12 个字符。
+   - `SITE_SESSION_SECRET`：必填，至少 32 个字符的随机服务端签名密钥；不要与访问密码相同，也不要提交到 Git。
+4. 保存环境变量并重新部署。未配置访问密码或签名密钥时，网站会安全失败并返回 503，不会开放访问。
+5. 网站启用共享密码门禁：所有页面文件和 Netlify Functions 均由 Edge Function 统一拦截；验证通过后签发 7 天有效的 HttpOnly、Secure、SameSite=Lax 会话 Cookie。密码只在 Netlify 环境变量中保存，不进入前端代码、Git 或数据库。修改访问密码时，同时轮换 `SITE_SESSION_SECRET`，以使旧会话失效。朋友共用同一个密码；浏览器清除 Cookie 或会话过期后需重新输入。
 
 网站默认 AI 的 API Key 只能放在 Netlify 环境变量中，绝不能写入 `index.html`、提交到 Git 或放进浏览器存储。访客也可以在“AI 解卦”面板使用自带 API Key（BYOK）：Key 只在当前页面内存中暂存，启用后立即清空输入框，刷新/关闭页面或手动清除即停止使用；每次请求通过同源 HTTPS Netlify Function 转发，后端不回传 Key、不写入数据库、不主动记录请求密钥，并对响应与上游请求设置 no-store。自定义接口仅允许已审核的 HTTPS OpenAI-compatible Chat Completions 域名（当前包括 OpenAI、DeepSeek、火山方舟北京、硅基流动、月之暗面、阿里云百炼、智谱、MiniMax），以限制 SSRF 和密钥被转发到恶意地址。Key 仍会在调用期间短暂经过本站服务器并交给用户选择的模型服务商；请只使用可信服务商的受限密钥，网站无法防护用户设备被入侵、恶意浏览器扩展或上游服务商自身的数据处理。PostHog 项目 token 是供浏览器 SDK 使用的公开标识，但也通过同源函数按需提供；不得使用个人 API Key 或 Project Secret Key。具体模型 ID 和接口地址以你选择的服务商官方控制台为准。
 
