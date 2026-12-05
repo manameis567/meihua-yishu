@@ -102,6 +102,8 @@ assert.ok(html.includes("合起来表达什么"), "the hexagram illustration mus
 assert.ok(html.includes("体用与八卦类象"), "body/use analysis must explain trigram symbolism");
 assert.ok(html.includes("可能发生什么事：结合卦象作情境推测"), "body/use analysis must infer grounded possible event scenarios");
 assert.ok(html.includes("事情可能通过消息、交谈、协商"), "trigram guidance must include concrete scenario examples");
+assert.ok(html.includes("<h3>事业</h3>") && html.includes("<h3>财务</h3>") && html.includes("<h3>婚恋</h3>") && html.includes("<h3>家庭</h3>"), "the original four domains must each render as their own card, matching the newer classification sections");
+assert.ok(!html.includes("<th>常见情境类象</th>"), "the old compact two-column category table must be removed");
 assert.ok(html.includes("<h3>天气</h3>"), "classification must include weather readings");
 assert.ok(html.includes("<h3>物品特征</h3>"), "classification must include item characteristics");
 assert.ok(html.includes("<h3>出行</h3>"), "classification must include travel guidance");
