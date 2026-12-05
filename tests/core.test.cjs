@@ -44,6 +44,8 @@ assert.ok(html.includes("word:c[9]||''"), "opening a case must preserve its orig
 const oldManCase = cases.find(item => item[0] === "老人有忧色占");
 assert.ok(oldManCase[6].includes("谨慎出入"), "the old-man case must preserve the original warning");
 assert.ok(oldManCase[6].includes("巽木为体"), "the old-man case must preserve the correct body/use assignment");
+assert.ok(oldManCase[6].includes("因鱼骨鲠而终"), "the old-man case must preserve the source's stated fatal outcome");
+assert.ok(!oldManCase[6].includes("被鱼骨所伤"), "the old-man case must not soften the source's stated fatal outcome");
 const youthCase = cases.find(item => item[0] === "少年有喜色占");
 assert.ok(youthCase[6].includes("震木生体、坎水克体"), "the youth case must disclose mixed mutual relations");
 assert.ok(!youthCase[7].includes("用生体为喜"), "the youth case must not claim use generates body");
