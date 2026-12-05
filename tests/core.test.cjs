@@ -111,7 +111,7 @@ assert.ok(html.includes("合起来表达什么"), "the hexagram illustration mus
 assert.ok(html.includes("体用与八卦类象"), "body/use analysis must explain trigram symbolism");
 assert.ok(html.includes("可能发生什么事：结合卦象作情境推测"), "body/use analysis must infer grounded possible event scenarios");
 assert.ok(html.includes("事情可能通过消息、交谈、协商"), "trigram guidance must include concrete scenario examples");
-assert.ok(html.includes("<h3>事业</h3>") && html.includes("<h3>财务</h3>") && html.includes("<h3>婚恋</h3>") && html.includes("<h3>家庭</h3>"), "the original four domains must each render as their own card, matching the newer classification sections");
+assert.ok(html.includes("const DOMAIN_LABELS={work:'事业',money:'财务',love:'婚恋',home:'家庭'};") && html.includes('<h3>${label}</h3>') && html.includes("domainSection(h,'work')") && html.includes("domainSection(h,'money')") && html.includes("domainSection(h,'love')") && html.includes("domainSection(h,'home')"), "the original four domains must each render as their own card, matching the newer classification sections");
 assert.ok(html.includes("const CATEGORY_DOMAIN_GUIDE="), "traditional domains must have trigram-specific detailed guidance");
 for (const domainField of ["work", "money", "love", "home"]) {
   for (let trigram = 1; trigram <= 8; trigram++) {
