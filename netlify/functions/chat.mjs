@@ -113,7 +113,7 @@ export default async (request) => {
     try {
       endpointUrl = parseEndpoint(endpoint, userSupplied);
     } catch {
-      return json(400, {
+      return json(userSupplied ? 400 : 500, {
         code: "invalid_endpoint",
         error: userSupplied
           ? "接口地址无效，或服务商域名尚未加入安全允许列表。请使用受支持服务商的 HTTPS Chat Completions 完整地址。"
