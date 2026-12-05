@@ -12,8 +12,8 @@ for (const [index, source] of scripts.entries()) {
 const core = scripts[1].split("// ---------- 状态与存储 ----------")[0];
 const context = { console };
 vm.createContext(context);
-vm.runInContext(core + "\nglobalThis.__core = { H, T, TRIGRAM_GUIDE, cast, analyze, yaoName, REL, bitsOf, numMoveSum, wordMoveSum, validWordParts, splitWordValues, isWhole, yearBranch, hourNum, mod, lunar, lunarParts, relationText };", context);
-const { H, T, TRIGRAM_GUIDE, cast, analyze, yaoName, REL, bitsOf, numMoveSum, wordMoveSum, validWordParts, splitWordValues, isWhole, yearBranch, hourNum, mod, lunar, lunarParts, relationText } = context.__core;
+vm.runInContext(core + "\nglobalThis.__core = { H, T, TRIGRAM_GUIDE, cast, analyze, yaoName, REL, bitsOf, numMoveSum, wordMoveSum, validWordParts, splitWordValues, isWhole, yearBranch, hourNum, mod, lunar, lunarParts, relationText, categoryReadings };", context);
+const { H, T, TRIGRAM_GUIDE, cast, analyze, yaoName, REL, bitsOf, numMoveSum, wordMoveSum, validWordParts, splitWordValues, isWhole, yearBranch, hourNum, mod, lunar, lunarParts, relationText, categoryReadings } = context.__core;
 context.cnchar = { spell: c => ({ "一": "mā", "二": "má", "三": "mǎ", "四": "mà" })[c] };
 const toneStart = scripts[1].indexOf("function toneOf");
 const toneEnd = scripts[1].indexOf("\nconst strokeOf", toneStart);
@@ -97,6 +97,18 @@ assert.ok(html.includes("合起来表达什么"), "the hexagram illustration mus
 assert.ok(html.includes("体用与八卦类象"), "body/use analysis must explain trigram symbolism");
 assert.ok(html.includes("可能发生什么事：结合卦象作情境推测"), "body/use analysis must infer grounded possible event scenarios");
 assert.ok(html.includes("事情可能通过消息、交谈、协商"), "trigram guidance must include concrete scenario examples");
+assert.ok(html.includes("<h3>天气</h3>"), "classification must include weather readings");
+assert.ok(html.includes("<h3>物品特征</h3>"), "classification must include item characteristics");
+assert.ok(html.includes("<h3>出行</h3>"), "classification must include travel guidance");
+assert.ok(html.includes("<h3>考试</h3>"), "classification must include exam guidance");
+assert.ok(html.includes("<h3>失物寻回</h3>"), "classification must include lost-item search guidance");
+assert.ok(html.includes("不是气象预报"), "weather symbolism must not be presented as a forecast");
+assert.ok(html.includes("不得编造百分比") || html.includes("不是可验证的统计概率"), "lost-item guidance must not invent numerical probabilities");
+const categorySample = categoryReadings({ matter: "综合" }, analyze(cast(2, 3, 1, {})));
+for (const phrase of ["天气类象", "颜色", "形状", "是否适合", "考试", "寻物位置线索", "寻回倾向"]) {
+  assert.ok(categorySample.includes(phrase), "category interpretation must include " + phrase);
+}
+
 assert.ok(html.includes("非《周易》经传原文"), "modern category interpretations must be labeled as non-classical text");
 assert.ok(html.includes("本卦 · 整体"), "the base hexagram must not be reduced to a simplistic cause label");
 assert.ok(html.includes("梅花易数/卷二"), "the app must expose the volume-two source for body/use rules");
