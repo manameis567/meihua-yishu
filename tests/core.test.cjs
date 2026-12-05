@@ -12,8 +12,13 @@ for (const [index, source] of scripts.entries()) {
 const core = scripts[1].split("// ---------- 状态与存储 ----------")[0];
 const context = { console };
 vm.createContext(context);
-vm.runInContext(core + "\nglobalThis.__core = { H, T, TRIGRAM_GUIDE, cast, analyze, yaoName, REL, bitsOf, numMoveSum, wordMoveSum, validWordParts, splitWordValues, isWhole, yearBranch, hourNum, mod, lunar, lunarParts, relationText, categoryReadings };", context);
-const { H, T, TRIGRAM_GUIDE, cast, analyze, yaoName, REL, bitsOf, numMoveSum, wordMoveSum, validWordParts, splitWordValues, isWhole, yearBranch, hourNum, mod, lunar, lunarParts, relationText, categoryReadings } = context.__core;
+vm.runInContext(core + "\nglobalThis.__core = { H, T, TRIGRAM_GUIDE, cast, analyze, yaoName, REL, bitsOf, numMoveSum, wordMoveSum, validWordParts, splitWordValues, isWhole, yearBranch, hourNum, mod, lunar, lunarParts, relationText };", context);
+const { H, T, TRIGRAM_GUIDE, cast, analyze, yaoName, REL, bitsOf, numMoveSum, wordMoveSum, validWordParts, splitWordValues, isWhole, yearBranch, hourNum, mod, lunar, lunarParts, relationText } = context.__core;
+const categoryStart = scripts[1].indexOf("const CATEGORY_SIGNS=");
+const categoryEnd = scripts[1].indexOf("\\nconst sourceNotice=", categoryStart);
+assert.ok(categoryStart >= 0 && categoryEnd > categoryStart, "category interpretation helpers must be extractable");
+vm.runInContext(scripts[1].slice(categoryStart, categoryEnd) + "\\nglobalThis.__categoryReadings = categoryReadings;", context);
+const categoryReadings = context.__categoryReadings;
 context.cnchar = { spell: c => ({ "一": "mā", "二": "má", "三": "mǎ", "四": "mà" })[c] };
 const toneStart = scripts[1].indexOf("function toneOf");
 const toneEnd = scripts[1].indexOf("\nconst strokeOf", toneStart);
