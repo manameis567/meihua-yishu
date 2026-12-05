@@ -180,7 +180,7 @@ assert.equal(guanmei.r.yong, "yk", "火克金");
 assert.equal(relationText("木","火"), "木生火", "mutual wood must be shown generating the original use fire");
 assert.equal(relationText("火","金"), "火克金", "the original use fire must be shown controlling the body metal");
 assert.ok(html.includes("互卦下卦与本卦用卦"), "AI analysis context must include mutual-to-use element flow");
-assert.ok(html.includes("古入声还原"), "classical tone case must disclose the historical entering-tone limitation");
+assert.ok(html.includes("古入声") && html.includes("手动将“日”设为4"), "classical tone case must disclose the historical entering-tone limitation and manual correction");
 const mudan = analyze(cast(1, 5, 5, {}));
 assert.equal(mudan.ben.name, "姤", "牡丹占: 天风姤");
 assert.equal(mudan.hu.name, "乾", "牡丹占: 互见重乾");
