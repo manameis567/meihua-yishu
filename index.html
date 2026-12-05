@@ -309,7 +309,7 @@ function pageCast(){return `<section class="box"><h2>一、所问何事</h2>
  <p>${WHEN[S.method]}</p>${form()}<div class="row"><button class="go" data-act="cast">起卦</button><span id="err" class="warn" role="alert"></span></div></section>`}
 
 const guaBtn=(h,label,mv)=>`<button class="gua" data-open="${h.n}"><span class="mute">${label}</span>${draw(h,mv)}<b class="serif">${full(h)}</b></button>`;
-const topics=h=>`<p class="mute">现代整理｜以下是学习辅助与情境类象参考，非《周易》经传原文，也不是固定吉凶断语。</p><p><b>卦的核心意思：</b>${h.da}</p><div class="scroll"><table><tr><th>领域</th><th>常见情境类象</th></tr><tr><th>事业</th><td>${h.work}</td></tr><tr><th>财务</th><td>${h.money}</td></tr><tr><th>婚恋</th><td>${h.love}</td></tr><tr><th>家庭</th><td>${h.home}</td></tr></table></div>`;
+const topics=h=>`<p class="mute">现代整理｜以下是学习辅助与情境类象参考，非《周易》经传原文，也不是固定吉凶断语。</p><p><b>卦的核心意思：</b>${h.da}</p><section class="box"><h3>事业</h3><p><b>常见情境：</b>${h.work}</p><p class="mute">结合本卦卦义理解事业中的角色、推进方式与可能遇到的处境；具体判断仍须参看体用、动爻及所问背景。</p></section><section class="box"><h3>财务</h3><p><b>常见情境：</b>${h.money}</p><p class="mute">这里只提示财务活动中的象意方向，不构成投资或借贷建议，也不代表必然得失。</p></section><section class="box"><h3>婚恋</h3><p><b>常见情境：</b>${h.love}</p><p class="mute">可用于观察关系互动、沟通与发展阶段，不把卦象类象直接套成对方的确定身份或行为。</p></section><section class="box"><h3>家庭</h3><p><b>常见情境：</b>${h.home}</p><p class="mute">可结合家中成员、居住环境与现实事件筛选对应象意，不凭单一卦象制造恐慌。</p></section>`;
 
 // 分类解读：以本卦、互卦、变卦及体用经卦取象，给出可核对的候选方向，不把象意伪装成现实预测。
 const CATEGORY_SIGNS={
